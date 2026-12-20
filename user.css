@@ -1,0 +1,95 @@
+body {
+    margin: 0;
+    font-family: "Cairo", sans-serif;
+    background: #f3f4f6;
+}
+
+.sidebar {
+    width: 240px;
+    background: #0f172a;
+    color: #fff;
+    position: fixed;
+    height: 100vh;
+    padding: 20px;
+}
+
+a{ text-decoration: none;
+ color:inherit;
+  
+  
+ }
+
+.sidebar ul {
+    list-style: none;
+    padding: 0;
+}
+
+.sidebar li {
+    padding: 12px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.sidebar li.active,
+.sidebar li:hover {
+    background: #1e40af;
+}
+
+.main {
+    margin-right: 240px;
+}
+
+.navbar {
+    background: #fff;
+    padding: 15px 25px;
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.role-badge {
+    background: #2563eb;
+    color: #fff;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 14px;
+}
+
+.content {
+    padding: 25px;
+}
+
+table {
+    width: 100%;
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+th, td {
+    padding: 14px;
+    text-align: center;
+}
+
+th {
+    background: #1e3a8a;
+    color: #fff;
+}
+
+td.active {
+    color: green;
+    font-weight: bold;
+}
+
+td.locked {
+    color: red;
+    font-weight: bold;
+}
+
+button {
+    border: none;
+    background: none;
+    font-size: 18px;
+    cursor: pointer;
+}
