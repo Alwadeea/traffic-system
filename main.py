@@ -38,7 +38,7 @@ app.add_middleware(
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 
 # إعداد القوالب
-templates = Jinja2Templates(directory="app/templates")
+templates = Jinja2Templates(directory=".")
 
 # تضمين نقاط النهاية API
 app.include_router(api_router, prefix="/api")
