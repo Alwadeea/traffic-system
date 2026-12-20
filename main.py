@@ -72,162 +72,224 @@ async def auth_middleware(request: Request, call_next):
 @app.get("/", response_class=HTMLResponse)
 async def home(request: Request):
     """الصفحة الرئيسية"""
-    return templates.TemplateResponse("posss.html", {
-        "request": request,
-        "current_year": datetime.now().year
-    })
+    return templates.TemplateResponse(
+    request=request,
+    name="posss.html",
+    context={"current_year": datetime.now().year},
+)
 
 @app.get("/login", response_class=HTMLResponse)
 async def login_page(request: Request):
     """صفحة تسجيل الدخول"""
-    return templates.TemplateResponse("login.html", {
-        "request": request,
-        "current_year": datetime.now().year
-    })
+    return templates.TemplateResponse(
+        request=request,
+        name="login.html",
+        context={"current_year": datetime.now().year},
+    )
 
 @app.get("/dashboard", response_class=HTMLResponse)
 async def dashboard(request: Request, current_user: dict = Depends(get_current_user)):
     """لوحة التحكم"""
-    return templates.TemplateResponse("index.html", {
-        "request": request,
-        "user": current_user,
-        "current_year": datetime.now().year,
-        "current_month": datetime.now().strftime("%B %Y")
-    })
+    return templates.TemplateResponse(
+        request=request,
+        name="index.html",
+        context={
+            "user": current_user,
+            "current_year": datetime.now().year,
+            "current_month": datetime.now().strftime("%B %Y"),
+        },
+    )
 
 @app.get("/cameras", response_class=HTMLResponse)
 async def cameras_page(request: Request, current_user: dict = Depends(get_current_user)):
     """صفحة الكاميرات"""
-    return templates.TemplateResponse("camera.html", {
-        "request": request,
-        "user": current_user,
-        "current_year": datetime.now().year
-    })
+    return templates.TemplateResponse(
+        request=request,
+        name="camera.html",
+        context={
+            "user": current_user,
+            "current_year": datetime.now().year,
+        },
+    )
 
 @app.get("/vehicles", response_class=HTMLResponse)
 async def vehicles_page(request: Request, current_user: dict = Depends(get_current_user)):
     """صفحة المركبات"""
-    return templates.TemplateResponse("cars.html", {
-        "request": request,
-        "user": current_user,
-        "current_year": datetime.now().year
-    })
+    return templates.TemplateResponse(
+        request=request,
+        name="cars.html",
+        context={
+            "user": current_user,
+            "current_year": datetime.now().year,
+        },
+    )
 
 @app.get("/add-vehicle", response_class=HTMLResponse)
 async def add_vehicle_page(request: Request, current_user: dict = Depends(get_current_user)):
     """تسجيل مركبة جديدة"""
-    return templates.TemplateResponse("add-vehicle.html", {
-        "request": request,
-        "user": current_user,
-        "current_year": datetime.now().year
-    })
+   return templates.TemplateResponse(
+        request=request,
+        name="add-vehicle.html",
+        context={
+            "user": current_user,
+            "current_year": datetime.now().year,
+        },
+    )
 
 @app.get("/violations", response_class=HTMLResponse)
 async def violations_page(request: Request, current_user: dict = Depends(get_current_user)):
     """صفحة المخالفات"""
-    return templates.TemplateResponse("violations.html", {
-        "request": request,
-        "user": current_user,
-        "current_year": datetime.now().year
-    })
+    return templates.TemplateResponse(
+        request=request,
+        name="violations.html",
+        context={
+            "user": current_user,
+            "current_year": datetime.now().year,
+        },
+    )
+
 
 @app.get("/analysis", response_class=HTMLResponse)
 async def analysis_page(request: Request, current_user: dict = Depends(get_current_user)):
     """تحليلات البيانات"""
-    return templates.TemplateResponse("analysis.html", {
-        "request": request,
-        "user": current_user,
-        "current_year": datetime.now().year
-    })
+    return templates.TemplateResponse(
+        request=request,
+        name="analysis.html",
+        context={
+            "user": current_user,
+            "current_year": datetime.now().year,
+        },
+    )
 
 @app.get("/users", response_class=HTMLResponse)
 async def users_page(request: Request, current_user: dict = Depends(get_current_user)):
     """إدارة المستخدمين"""
-    return templates.TemplateResponse("user.html", {
-        "request": request,
-        "user": current_user,
-        "current_year": datetime.now().year
-    })
+    return templates.TemplateResponse(
+        request=request,
+        name="user.html",
+        context={
+            "user": current_user,
+            "current_year": datetime.now().year,
+        },
+    )
+
 
 @app.get("/files", response_class=HTMLResponse)
 async def files_page(request: Request, current_user: dict = Depends(get_current_user)):
     """إدارة الملفات"""
-    return templates.TemplateResponse("fills.html", {
-        "request": request,
-        "user": current_user,
-        "current_year": datetime.now().year
-    })
+    return templates.TemplateResponse(
+        request=request,
+        name="fills.html",
+        context={
+            "user": current_user,
+            "current_year": datetime.now().year,
+        },
+    )
+
 
 @app.get("/inspection", response_class=HTMLResponse)
 async def inspection_page(request: Request, current_user: dict = Depends(get_current_user)):
     """نقاط التفتيش"""
-    return templates.TemplateResponse("inspection.html", {
-        "request": request,
-        "user": current_user,
-        "current_year": datetime.now().year
-    })
+    return templates.TemplateResponse(
+        request=request,
+        name="inspection.html",
+        context={
+            "user": current_user,
+            "current_year": datetime.now().year,
+        },
+    )
+
 
 @app.get("/statistics", response_class=HTMLResponse)
 async def statistics_page(request: Request, current_user: dict = Depends(get_current_user)):
     """الإحصائيات"""
-    return templates.TemplateResponse("statistic.html", {
-        "request": request,
-        "user": current_user,
-        "current_year": datetime.now().year
-    })
+    return templates.TemplateResponse(
+        request=request,
+        name="statistics.html",
+        context={
+            "user": current_user,
+            "current_year": datetime.now().year,
+        },
+    )
+
 
 @app.get("/map", response_class=HTMLResponse)
 async def map_page(request: Request, current_user: dict = Depends(get_current_user)):
     """الخرائط"""
-    return templates.TemplateResponse("map.html", {
-        "request": request,
-        "user": current_user,
-        "current_year": datetime.now().year
-    })
+    return templates.TemplateResponse(
+        request=request,
+        name="map.html",
+        context={
+            "user": current_user,
+            "current_year": datetime.now().year,
+        },
+    )
+
 
 @app.get("/prediction", response_class=HTMLResponse)
 async def prediction_page(request: Request, current_user: dict = Depends(get_current_user)):
     """التنبؤات"""
-    return templates.TemplateResponse("prediction.html", {
-        "request": request,
-        "user": current_user,
-        "current_year": datetime.now().year
-    })
+    return templates.TemplateResponse(
+        request=request,
+        name="prediction.html",
+        context={
+            "user": current_user,
+            "current_year": datetime.now().year,
+        },
+    )
+
 
 @app.get("/settings", response_class=HTMLResponse)
 async def settings_page(request: Request, current_user: dict = Depends(get_current_user)):
     """الإعدادات"""
-    return templates.TemplateResponse("stting.html", {
-        "request": request,
-        "user": current_user,
-        "current_year": datetime.now().year
-    })
+    return templates.TemplateResponse(
+        request=request,
+        name="stting.html",
+        context={
+            "user": current_user,
+            "current_year": datetime.now().year,
+        },
+    )
+
 
 @app.get("/add-admin", response_class=HTMLResponse)
 async def add_admin_page(request: Request, current_user: dict = Depends(get_current_user)):
     """إنشاء مستخدم جديد"""
-    return templates.TemplateResponse("adddadm.html", {
-        "request": request,
-        "user": current_user,
-        "current_year": datetime.now().year
-    })
+    return templates.TemplateResponse(
+        request=request,
+        name="adddadm.html",
+        context={
+            "user": current_user,
+            "current_year": datetime.now().year,
+        },
+    )
+
 
 @app.get("/patrols", response_class=HTMLResponse)
 async def patrols_page(request: Request, current_user: dict = Depends(get_current_user)):
     """إدارة الدوريات"""
-    return templates.TemplateResponse("patrols.html", {
-        "request": request,
-        "user": current_user,
-        "current_year": datetime.now().year
-    })
+    return templates.TemplateResponse(
+        request=request,
+        name="patrols.html",
+        context={
+            "user": current_user,
+            "current_year": datetime.now().year,
+        },
+    )
+
 
 @app.get("/payment", response_class=HTMLResponse)
 async def payment_page(request: Request):
     """نظام الدفع"""
-    return templates.TemplateResponse("bases.html", {
-        "request": request,
-        "current_year": datetime.now().year
-    })
+    return templates.TemplateResponse(
+        request=request,
+        name="bases.html",
+        context={
+            "user": current_user,
+            "current_year": datetime.now().year,
+        },
+    )
+
 
 # ============ API للملفات الثابتة ============
 
