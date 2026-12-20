@@ -73,10 +73,10 @@ async def auth_middleware(request: Request, call_next):
 async def home(request: Request):
     """الصفحة الرئيسية"""
     return templates.TemplateResponse(
-    request=request,
-    name="posss.html",
-    context={"current_year": datetime.now().year},
-)
+        request=request,
+        name="posss.html",
+        context={"current_year": datetime.now().year},
+    )
 
 @app.get("/login", response_class=HTMLResponse)
 async def login_page(request: Request):
@@ -127,7 +127,7 @@ async def vehicles_page(request: Request, current_user: dict = Depends(get_curre
 @app.get("/add-vehicle", response_class=HTMLResponse)
 async def add_vehicle_page(request: Request, current_user: dict = Depends(get_current_user)):
     """تسجيل مركبة جديدة"""
-   return templates.TemplateResponse(
+    return templates.TemplateResponse(
         request=request,
         name="add-vehicle.html",
         context={
@@ -147,7 +147,6 @@ async def violations_page(request: Request, current_user: dict = Depends(get_cur
             "current_year": datetime.now().year,
         },
     )
-
 
 @app.get("/analysis", response_class=HTMLResponse)
 async def analysis_page(request: Request, current_user: dict = Depends(get_current_user)):
@@ -173,7 +172,6 @@ async def users_page(request: Request, current_user: dict = Depends(get_current_
         },
     )
 
-
 @app.get("/files", response_class=HTMLResponse)
 async def files_page(request: Request, current_user: dict = Depends(get_current_user)):
     """إدارة الملفات"""
@@ -185,7 +183,6 @@ async def files_page(request: Request, current_user: dict = Depends(get_current_
             "current_year": datetime.now().year,
         },
     )
-
 
 @app.get("/inspection", response_class=HTMLResponse)
 async def inspection_page(request: Request, current_user: dict = Depends(get_current_user)):
@@ -199,7 +196,6 @@ async def inspection_page(request: Request, current_user: dict = Depends(get_cur
         },
     )
 
-
 @app.get("/statistics", response_class=HTMLResponse)
 async def statistics_page(request: Request, current_user: dict = Depends(get_current_user)):
     """الإحصائيات"""
@@ -211,7 +207,6 @@ async def statistics_page(request: Request, current_user: dict = Depends(get_cur
             "current_year": datetime.now().year,
         },
     )
-
 
 @app.get("/map", response_class=HTMLResponse)
 async def map_page(request: Request, current_user: dict = Depends(get_current_user)):
@@ -225,7 +220,6 @@ async def map_page(request: Request, current_user: dict = Depends(get_current_us
         },
     )
 
-
 @app.get("/prediction", response_class=HTMLResponse)
 async def prediction_page(request: Request, current_user: dict = Depends(get_current_user)):
     """التنبؤات"""
@@ -237,7 +231,6 @@ async def prediction_page(request: Request, current_user: dict = Depends(get_cur
             "current_year": datetime.now().year,
         },
     )
-
 
 @app.get("/settings", response_class=HTMLResponse)
 async def settings_page(request: Request, current_user: dict = Depends(get_current_user)):
@@ -251,7 +244,6 @@ async def settings_page(request: Request, current_user: dict = Depends(get_curre
         },
     )
 
-
 @app.get("/add-admin", response_class=HTMLResponse)
 async def add_admin_page(request: Request, current_user: dict = Depends(get_current_user)):
     """إنشاء مستخدم جديد"""
@@ -263,7 +255,6 @@ async def add_admin_page(request: Request, current_user: dict = Depends(get_curr
             "current_year": datetime.now().year,
         },
     )
-
 
 @app.get("/patrols", response_class=HTMLResponse)
 async def patrols_page(request: Request, current_user: dict = Depends(get_current_user)):
@@ -277,7 +268,6 @@ async def patrols_page(request: Request, current_user: dict = Depends(get_curren
         },
     )
 
-
 @app.get("/payment", response_class=HTMLResponse)
 async def payment_page(request: Request):
     """نظام الدفع"""
@@ -285,11 +275,9 @@ async def payment_page(request: Request):
         request=request,
         name="bases.html",
         context={
-            "user": current_user,
             "current_year": datetime.now().year,
         },
     )
-
 
 # ============ API للملفات الثابتة ============
 
@@ -325,7 +313,12 @@ async def get_sidebar_menu(current_user: dict = Depends(get_current_user)):
     ]
     
     # إضافة عناصر القائمة بناءً على صلاحيات المستخدم
-    if current_user.role == "admin":
+    role = (
+        current_user.get("role")
+        if isinstance(current_user, dict)
+        else getattr(current_user, "role", None)
+    )
+    if role == "admin":
         menu_items.append({"name": "إضافة مدير", "icon": "👑", "url": "/add-admin", "active": False})
     
     menu_items.append({"name": "تسجيل الخروج", "icon": "🔐", "url": "/logout", "active": False})
