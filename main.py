@@ -35,7 +35,7 @@ app.add_middleware(
 )
 
 # إعداد الملفات الثابتة
-app.mount("/static", StaticFiles(directory="app/static"), name="static")
+app.mount("/static", StaticFiles(directory="."), name="static")
 
 # إعداد القوالب
 templates = Jinja2Templates(directory=".")
