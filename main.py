@@ -268,6 +268,11 @@ async def patrols_page(request: Request, current_user: dict = Depends(get_curren
         },
     )
 
+@app.get("/payments", response_class=HTMLResponse)
+@app.get("/bases", response_class=HTMLResponse)
+async def payments_page(request: Request):
+    return templates.TemplateResponse("bases.html", {"request": request})
+
 @app.get("/payment", response_class=HTMLResponse)
 async def payment_page(request: Request):
     """نظام الدفع"""
