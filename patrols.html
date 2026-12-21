@@ -3,10 +3,21 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>الدوريات | نظام المرور الذكي</title>
     <link rel="stylesheet" href="/static/patrols.css">
     <link rel="stylesheet" href="/static/active.css">
     <script src="/static/active.js"></script>
+    <style>
+        .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); align-items: center; justify-content: center; z-index: 1000; }
+        .modal-box { background: #fff; padding: 22px; border-radius: 12px; width: 100%; max-width: 440px; }
+        .form-row { margin-bottom: 12px; display: flex; flex-direction: column; gap: 4px; }
+        .form-row input, .form-row select { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+        .patrol-card { background: #fff; padding: 16px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); }
+        .patrol-status { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #dcfce7; color: #166534; }
+        .patrol-status.inactive { background: #fee2e2; color: #991b1b; }
+    </style>
 </head>
 
 <body>
@@ -20,17 +31,16 @@
     <!-- ===== SIDEBAR ===== -->
     <aside class="sidebar">
         <div class="logo">
-            <img src="images.png" class="logo-img">
+            <img src="/static/images.png" alt="إدارة المرور" class="logo-img">
             <span class="logo-text">إدارة المرور</span>
         </div>
         <ul class="menu">
-            <li><a href="posss.html"> <i>🏠</i><span>الرئيسيه</span></a> </li>
-            <li><a href="statistics.html"> <i>📊</i><span>الاحصائيات</span></a> </li>
-            <li><a href="map.html"> <i>🗺️</i><span>الخرائط</span></a> </li>
-            <li><a href="patrols.html" class="active"> <i>🚓</i><span>الدوريات</span></a> </li>
-            <li><a href="camera.html"> <i>📷</i><span>الكاميرات</span></a> </li>
-            <li><a href="stting.html"> <i>⚙️</i><span>الاعدادات</span></a> </li>
-
+            <li><a href="/"> <i>🏠</i><span>الرئيسية</span></a></li>
+            <li><a href="/statistics"> <i>📊</i><span>الإحصائيات</span></a></li>
+            <li><a href="/map"> <i>🗺️</i><span>الخرائط</span></a></li>
+            <li><a href="/patrols" class="active"> <i>🚓</i><span>الدوريات</span></a></li>
+            <li><a href="/cameras"> <i>📷</i><span>الكاميرات</span></a></li>
+            <li><a href="/settings"> <i>⚙️</i><span>الإعدادات</span></a></li>
         </ul>
     </aside>
 
@@ -39,17 +49,132 @@
 
         <div class="page-header">
             <h2>🚓 إدارة الدوريات الميدانية</h2>
-            <button id="addPatrolBtn">➕ إضافة دورية</button>
+            <button type="button" id="addPatrolBtn">➕ إضافة دورية</button>
         </div>
 
         <!-- ===== PATROLS GRID ===== -->
         <div class="patrols-grid" id="patrolsGrid">
-            <!-- JS will generate cards -->
+            <p>جاري تحميل الدوريات...</p>
         </div>
 
     </main>
 
-    <script src="patrols.js"></script>
+    <!-- Add Patrol Modal -->
+    <div class="modal-backdrop" id="patrolModal">
+        <div class="modal-box">
+            <h3>➕ إضافة دورية جديدة</h3>
+            <form id="patrolForm">
+                <div class="form-row">
+                    <label for="patrolName">اسم الدورية</label>
+                    <input type="text" id="patrolName" required placeholder="مثال: دورية الشرق 04">
+                </div>
+                <div class="form-row">
+                    <label for="patrolOfficers">الأفراد / المسؤولون</label>
+                    <input type="text" id="patrolOfficers" placeholder="مثال: رقيب أول خالد">
+                </div>
+                <div class="form-row">
+                    <label for="patrolLocation">الموقع</label>
+                    <input type="text" id="patrolLocation" required placeholder="مثال: طريق الملك فهد">
+                </div>
+                <div class="form-row">
+                    <label for="patrolVehicle">رقم المركبة</label>
+                    <input type="text" id="patrolVehicle" placeholder="مثال: P-404">
+                </div>
+                <div class="form-row">
+                    <label for="patrolStatus">الحالة</label>
+                    <select id="patrolStatus">
+                        <option value="نشطة">نشطة</option>
+                        <option value="غير نشطة">غير نشطة</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" id="savePatrolBtn">حفظ</button>
+                    <button type="button" id="closePatrolModalBtn">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_PATROLS = "/api/patrols";
+        const grid = document.getElementById("patrolsGrid");
+        const modal = document.getElementById("patrolModal");
+        const form = document.getElementById("patrolForm");
+
+        function renderPatrols(items) {
+            if (!items.length) {
+                grid.innerHTML = "<p>لا توجد دوريات مسجلة في قاعدة البيانات</p>";
+                return;
+            }
+
+            grid.innerHTML = items.map((p) => {
+                const isActive = p.status === "نشطة";
+                return `
+                    <div class="patrol-card">
+                        <h3>🚓 ${p.name || "دورية"}</h3>
+                        <p><strong>الموقع:</strong> ${p.location || "-"}</p>
+                        <p><strong>الأفراد:</strong> ${p.officers || "-"}</p>
+                        <p><strong>رقم المركبة:</strong> ${p.vehicle_number || "-"}</p>
+                        <span class="patrol-status ${isActive ? "" : "inactive"}">${p.status || "غير محدد"}</span>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        async function loadPatrols() {
+            const res = await fetch(API_PATROLS, { credentials: "include" });
+            if (res.status === 401) {
+                window.location.href = "/login";
+                return;
+            }
+            if (!res.ok) {
+                grid.innerHTML = "<p>تعذر تحميل الدوريات</p>";
+                return;
+            }
+            const data = await res.json();
+            renderPatrols(Array.isArray(data) ? data : []);
+        }
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const payload = {
+                name: document.getElementById("patrolName").value.trim(),
+                officers: document.getElementById("patrolOfficers").value.trim() || null,
+                location: document.getElementById("patrolLocation").value.trim(),
+                vehicle_number: document.getElementById("patrolVehicle").value.trim() || null,
+                status: document.getElementById("patrolStatus").value,
+            };
+
+            const res = await fetch(API_PATROLS, {
+                method: "POST",
+                credentials: "include",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload),
+            });
+
+            if (res.status === 401) {
+                window.location.href = "/login";
+                return;
+            }
+            if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                alert(err.detail || "تعذر إضافة الدورية");
+                return;
+            }
+
+            form.reset();
+            modal.style.display = "none";
+            await loadPatrols();
+        });
+
+        document.getElementById("addPatrolBtn").addEventListener("click", () => {
+            modal.style.display = "flex";
+        });
+        document.getElementById("closePatrolModalBtn").addEventListener("click", () => {
+            modal.style.display = "none";
+        });
+        document.addEventListener("DOMContentLoaded", loadPatrols);
+    </script>
 </body>
 
 </html>
