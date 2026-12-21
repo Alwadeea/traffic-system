@@ -1,11 +1,7 @@
 from sqlalchemy.orm import Session
-from . import models, schemas
-from passlib.context import CryptContext
+from . import models, schemas, auth
 from datetime import datetime, date, timedelta
 import random
-import string
-
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 # ============ User CRUD ============
 def get_user_by_username(db: Session, username: str):
@@ -21,7 +17,6 @@ def get_users(db: Session, skip: int = 0, limit: int = 100):
     return db.query(models.User).offset(skip).limit(limit).all()
 
 def create_user(db: Session, user: schemas.UserCreate):
-    hashed_password = pwd_context.hash(user.password_hash)
     db_user = models.User(
         full_name=user.full_name,
         user_name=user.user_name,
@@ -29,7 +24,7 @@ def create_user(db: Session, user: schemas.UserCreate):
         phone=user.phone,
         organization=user.organization,
         role=user.role,
-        password_hash=hashed_password
+        password_hash=user.password_hash
     )
     db.add(db_user)
     db.commit()
@@ -38,10 +33,10 @@ def create_user(db: Session, user: schemas.UserCreate):
 
 def authenticate_user(db: Session, username: str, password: str):
     user = get_user_by_username(db, username)
-    if not user:
-        return False
-    if not pwd_context.verify(password, user.password_hash):
-        return False
+    if not user or not user.is_active:
+        return None
+    if not auth.verify_password(password, user.password_hash or ""):
+        return None
     return user
 
 def update_user_last_login(db: Session, user_id: int):
@@ -282,4 +277,3 @@ def get_violation_types_analysis(db: Session):
         {"type": "حزام الأمان", "count": 20},
         {"type": "هاتف أثناء القيادة", "count": 15}
     ]
-
