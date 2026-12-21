@@ -1,12 +1,24 @@
-="<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>⚙ الإعدادات - نظام المرور الذكي</title>
     <link rel="stylesheet" href="/static/stting.css">
     <link rel="stylesheet" href="/static/active.css">
     <script src="/static/active.js"></script>
+    <style>
+        .feedback-bar {
+            margin: 12px 0 18px;
+            padding: 10px 14px;
+            border-radius: 8px;
+            display: none;
+            font-size: 14px;
+        }
+        .feedback-bar.ok { display: block; background: #dcfce7; color: #166534; }
+        .feedback-bar.err { display: block; background: #fee2e2; color: #991b1b; }
+    </style>
 </head>
 
 <body>
@@ -15,13 +27,14 @@
     <aside class="sidebar">
         <h2>🚔 المرور الذكي</h2>
         <ul>
-          <a href="posss.html"  ></a><li>🏠 الرئيسية</li></a>   
-               <a href="violations.html" ><li>⚠ المخالفات</li></a>   
-             <a href="posss.html" > <li>📊 الإحصائيات</li></a>   
-              <a href="analysis.html" >  <li>📈 التحليلات</li></a>   
-              <a href="map.html"  > <li>🗺 الخرائط</li></a>   
-               <a href="cameara.html" >  <li>🎥 الكاميرات</li></a>   
-              <a href="stting.html"   > <li class="active">⚙ الإعدادات</li></a>   
+            <li><a href="/">🏠 الرئيسية</a></li>
+            <li><a href="/violations">⚠ المخالفات</a></li>
+            <li><a href="/statistics">📊 الإحصائيات</a></li>
+            <li><a href="/analysis">📈 التحليلات</a></li>
+            <li><a href="/map">🗺 الخرائط</a></li>
+            <li><a href="/cameras">🎥 الكاميرات</a></li>
+            <li class="active"><a href="/settings">⚙ الإعدادات</a></li>
+            <li><a href="/logout">🔐 تسجيل الخروج</a></li>
         </ul>
     </aside>
 
@@ -30,18 +43,20 @@
 
         <!-- NAV -->
         <nav class="navbar">
-            ⚙ الإعدادات العامة للنظام
-            <button id="saveAll">💾 حفظ الكل</button>
+            <span>⚙ الإعدادات العامة للنظام</span>
+            <button type="button" id="saveAll">💾 حفظ الكل</button>
         </nav>
-        <main class="main">
 
-            <nav class="navbar">
-                👥 إدارة صلاحيات المستخدمين
-                <button id="saveRoles">💾 حفظ</button>
-            </nav>
+        <div id="feedbackBar" class="feedback-bar"></div>
+
+        <!-- ROLES SECTION -->
+        <section class="roles-section">
+            <div class="section-header">
+                <h3>👥 إدارة صلاحيات المستخدمين</h3>
+                <button type="button" id="saveRoles">💾 حفظ الصلاحيات</button>
+            </div>
 
             <section class="roles">
-
                 <!-- مدير -->
                 <div class="role-card admin">
                     <h3>👑 المدير</h3>
@@ -64,11 +79,8 @@
                     <label><input type="checkbox" data-role="viewer" data-page="stats"> الإحصائيات</label>
                     <label><input type="checkbox" data-role="viewer" data-page="maps"> عرض الخرائط</label>
                 </div>
-
             </section>
-
-        </main>
-
+        </section>
 
         <!-- SETTINGS GRID -->
         <section class="settings">
@@ -76,13 +88,13 @@
             <!-- ===== SYSTEM ===== -->
             <div class="card">
                 <h3>⚙ إعدادات النظام</h3>
-                <label><input type="checkbox" checked> تفعيل النظام</label>
-                <label><input type="checkbox"> وضع الصيانة</label>
+                <label><input type="checkbox" id="sysEnabled" checked> تفعيل النظام</label>
+                <label><input type="checkbox" id="maintenanceMode"> وضع الصيانة</label>
                 <label>
                     اللغة:
-                    <select>
-                        <option>العربية</option>
-                        <option>English</option>
+                    <select id="languageSelect">
+                        <option value="ar">العربية</option>
+                        <option value="en">English</option>
                     </select>
                 </label>
             </div>
@@ -90,25 +102,25 @@
             <!-- ===== VIOLATIONS ===== -->
             <div class="card">
                 <h3>⚠ إعدادات المخالفات</h3>
-                <label><input type="checkbox" checked> إشعارات المخالفات الجديدة</label>
-                <label><input type="checkbox"> إظهار المخالفات الملغاة</label>
+                <label><input type="checkbox" id="notifyViolations" checked> إشعارات المخالفات الجديدة</label>
+                <label><input type="checkbox" id="showCancelled"> إظهار المخالفات الملغاة</label>
                 <label>
                     المهلة قبل الإرسال:
-                    <input type="range" min="1" max="10">
+                    <input type="range" id="dispatchDelay" min="1" max="10" value="3">
                 </label>
             </div>
 
             <!-- ===== MAPS ===== -->
             <div class="card">
                 <h3>🗺 إعدادات الخرائط</h3>
-                <label><input type="checkbox" checked> عرض المناطق عالية الخطورة</label>
-                <label><input type="checkbox"> عرض الكاميرات تلقائيًا</label>
+                <label><input type="checkbox" id="showHighRisk" checked> عرض المناطق عالية الخطورة</label>
+                <label><input type="checkbox" id="autoCameras"> عرض الكاميرات تلقائيًا</label>
                 <label>
                     نمط الخريطة:
-                    <select>
-                        <option>داكن</option>
-                        <option>فاتح</option>
-                        <option>قمر صناعي</option>
+                    <select id="mapTheme">
+                        <option value="dark">داكن</option>
+                        <option value="light">فاتح</option>
+                        <option value="satellite">قمر صناعي</option>
                     </select>
                 </label>
             </div>
@@ -116,14 +128,14 @@
             <!-- ===== CAMERAS ===== -->
             <div class="card">
                 <h3>🎥 إعدادات الكاميرات</h3>
-                <label><input type="checkbox" checked> تشغيل البث التلقائي</label>
-                <label><input type="checkbox"> تسجيل الأعطال</label>
+                <label><input type="checkbox" id="autoStream" checked> تشغيل البث التلقائي</label>
+                <label><input type="checkbox" id="logErrors"> تسجيل الأعطال</label>
                 <label>
                     جودة البث:
-                    <select>
-                        <option>عالية</option>
-                        <option>متوسطة</option>
-                        <option>منخفضة</option>
+                    <select id="streamQuality">
+                        <option value="high">عالية</option>
+                        <option value="medium">متوسطة</option>
+                        <option value="low">منخفضة</option>
                     </select>
                 </label>
             </div>
@@ -131,13 +143,13 @@
             <!-- ===== AI ===== -->
             <div class="card">
                 <h3>🤖 إعدادات الذكاء الاصطناعي</h3>
-                <label><input type="checkbox" checked> التوصيات التلقائية</label>
-                <label><input type="checkbox"> التعلم من البيانات</label>
+                <label><input type="checkbox" id="autoTips" checked> التوصيات التلقائية</label>
+                <label><input type="checkbox" id="aiLearning"> التعلم من البيانات</label>
                 <label>
                     مستوى الذكاء:
-                    <select>
-                        <option>متقدم</option>
-                        <option>متوسط</option>
+                    <select id="aiLevel">
+                        <option value="advanced">متقدم</option>
+                        <option value="medium">متوسط</option>
                     </select>
                 </label>
             </div>
@@ -145,20 +157,140 @@
             <!-- ===== USERS ===== -->
             <div class="card">
                 <h3>🧍‍♂ إعدادات المستخدمين</h3>
-                <label><input type="checkbox"> السماح بتعدد الجلسات</label>
-                <label><input type="checkbox" checked> تسجيل النشاط</label>
+                <label><input type="checkbox" id="multiSession"> السماح بتعدد الجلسات</label>
+                <label><input type="checkbox" id="auditLog" checked> تسجيل النشاط</label>
                 <label>
                     مدة الجلسة:
-                    <input type="number" value="30"> دقيقة
+                    <input type="number" id="sessionMinutes" value="30" min="5" max="1440"> دقيقة
                 </label>
             </div>
 
         </section>
     </main>
 
-    <script src="stting.js"></script>
+    <script>
+        const API_SETTINGS = "/api/settings";
+        const feedbackBar = document.getElementById("feedbackBar");
+
+        function showFeedback(msg, isError = false) {
+            feedbackBar.textContent = msg;
+            feedbackBar.className = `feedback-bar ${isError ? "err" : "ok"}`;
+        }
+
+        function collectRoles() {
+            const roles = {};
+            document.querySelectorAll('input[type="checkbox"][data-role]').forEach((cb) => {
+                const role = cb.dataset.role;
+                const page = cb.dataset.page;
+                roles[role] = roles[role] || {};
+                roles[role][page] = cb.checked;
+            });
+            return roles;
+        }
+
+        function applyRoles(roles) {
+            if (!roles || typeof roles !== "object") return;
+            document.querySelectorAll('input[type="checkbox"][data-role]').forEach((cb) => {
+                const role = cb.dataset.role;
+                const page = cb.dataset.page;
+                if (roles[role] && typeof roles[role][page] === "boolean") {
+                    cb.checked = roles[role][page];
+                }
+            });
+        }
+
+        function collectSettingsPayload() {
+            return {
+                system_enabled: document.getElementById("sysEnabled").checked,
+                maintenance_mode: document.getElementById("maintenanceMode").checked,
+                language: document.getElementById("languageSelect").value,
+                notify_violations: document.getElementById("notifyViolations").checked,
+                show_cancelled: document.getElementById("showCancelled").checked,
+                dispatch_delay: Number(document.getElementById("dispatchDelay").value),
+                show_high_risk: document.getElementById("showHighRisk").checked,
+                auto_cameras: document.getElementById("autoCameras").checked,
+                map_theme: document.getElementById("mapTheme").value,
+                auto_stream: document.getElementById("autoStream").checked,
+                log_errors: document.getElementById("logErrors").checked,
+                stream_quality: document.getElementById("streamQuality").value,
+                auto_tips: document.getElementById("autoTips").checked,
+                ai_learning: document.getElementById("aiLearning").checked,
+                ai_level: document.getElementById("aiLevel").value,
+                multi_session: document.getElementById("multiSession").checked,
+                audit_log: document.getElementById("auditLog").checked,
+                session_minutes: Number(document.getElementById("sessionMinutes").value) || 30,
+                roles: collectRoles(),
+            };
+        }
+
+        function applySettings(data) {
+            if (!data || typeof data !== "object") return;
+            if (typeof data.system_enabled === "boolean") document.getElementById("sysEnabled").checked = data.system_enabled;
+            if (typeof data.maintenance_mode === "boolean") document.getElementById("maintenanceMode").checked = data.maintenance_mode;
+            if (data.language) document.getElementById("languageSelect").value = data.language;
+            if (typeof data.notify_violations === "boolean") document.getElementById("notifyViolations").checked = data.notify_violations;
+            if (typeof data.show_cancelled === "boolean") document.getElementById("showCancelled").checked = data.show_cancelled;
+            if (data.dispatch_delay != null) document.getElementById("dispatchDelay").value = data.dispatch_delay;
+            if (typeof data.show_high_risk === "boolean") document.getElementById("showHighRisk").checked = data.show_high_risk;
+            if (typeof data.auto_cameras === "boolean") document.getElementById("autoCameras").checked = data.auto_cameras;
+            if (data.map_theme) document.getElementById("mapTheme").value = data.map_theme;
+            if (typeof data.auto_stream === "boolean") document.getElementById("autoStream").checked = data.auto_stream;
+            if (typeof data.log_errors === "boolean") document.getElementById("logErrors").checked = data.log_errors;
+            if (data.stream_quality) document.getElementById("streamQuality").value = data.stream_quality;
+            if (typeof data.auto_tips === "boolean") document.getElementById("autoTips").checked = data.auto_tips;
+            if (typeof data.ai_learning === "boolean") document.getElementById("aiLearning").checked = data.ai_learning;
+            if (data.ai_level) document.getElementById("aiLevel").value = data.ai_level;
+            if (typeof data.multi_session === "boolean") document.getElementById("multiSession").checked = data.multi_session;
+            if (typeof data.audit_log === "boolean") document.getElementById("auditLog").checked = data.audit_log;
+            if (data.session_minutes != null) document.getElementById("sessionMinutes").value = data.session_minutes;
+            applyRoles(data.roles);
+        }
+
+        async function loadSettings() {
+            try {
+                const res = await fetch(API_SETTINGS, { credentials: "include" });
+                if (res.status === 401) {
+                    window.location.href = "/login";
+                    return;
+                }
+                if (!res.ok) return;
+                const data = await res.json();
+                applySettings(data.value || data);
+            } catch (err) {
+                console.error("Settings load error:", err);
+            }
+        }
+
+        async function saveSettings(label) {
+            const payload = collectSettingsPayload();
+            try {
+                const res = await fetch(API_SETTINGS, {
+                    method: "PUT",
+                    credentials: "include",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ key: "system_settings", value: payload }),
+                });
+
+                if (res.status === 401) {
+                    window.location.href = "/login";
+                    return;
+                }
+
+                if (!res.ok) {
+                    const err = await res.json().catch(() => ({}));
+                    throw new Error(err.detail || "تعذر حفظ الإعدادات");
+                }
+
+                showFeedback(`تم ${label} بنجاح في قاعدة البيانات.`);
+            } catch (err) {
+                showFeedback(err.message, true);
+            }
+        }
+
+        document.getElementById("saveAll").addEventListener("click", () => saveSettings("حفظ جميع الإعدادات"));
+        document.getElementById("saveRoles").addEventListener("click", () => saveSettings("حفظ صلاحيات المستخدمين"));
+        document.addEventListener("DOMContentLoaded", loadSettings);
+    </script>
 </body>
 
-
 </html>
-
