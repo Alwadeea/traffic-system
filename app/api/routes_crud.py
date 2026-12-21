@@ -24,6 +24,30 @@ class UserCreate(BaseModel):
     password: str
     is_active: bool = True
 
+class UserUpdate(BaseModel):
+    full_name: Optional[str] = None
+    user_name: Optional[str] = None
+    email: Optional[str] = None
+    phone: Optional[str] = None
+    organization: Optional[str] = None
+    role: Optional[str] = None
+    is_active: Optional[bool] = None
+
+@router.patch("/users/{user_id}")
+def update_user(
+    user_id: int,
+    payload: UserUpdate,
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user),
+):
+    obj = db.query(models.User).filter(models.User.id == user_id).first()
+    if not obj:
+        raise HTTPException(status_code=404, detail="المستخدم غير موجود")
+    for k, v in payload.model_dump(exclude_unset=True).items():
+        setattr(obj, k, v)
+    db.commit()
+    db.refresh(obj)
+    return {"id": obj.id, "is_active": obj.is_active, "role": obj.role}
 
 class VehicleCreate(BaseModel):
     plate_number: str
