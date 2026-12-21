@@ -3,108 +3,247 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>اداره الملفات</title>
-    <!--style-->
-   <link rel="stylesheet" href="/static/fills.css">
-       <link rel="stylesheet" href="/static/active.css">
-      <script src="/static/active.js"></script>
+    <title>إدارة الملفات</title>
+    <!-- style -->
+    <link rel="stylesheet" href="/static/fills.css">
+    <link rel="stylesheet" href="/static/active.css">
+    <script src="/static/active.js"></script>
+    <style>
+        .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; z-index: 1000; }
+        .modal-box { background: #fff; padding: 22px; border-radius: 12px; width: 100%; max-width: 440px; }
+        .form-row { margin-bottom: 12px; display: flex; flex-direction: column; gap: 4px; }
+        .form-row input, .form-row select { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    </style>
 </head>
 <body>
     <!-- ============ SIDEBAR ============ -->
     <aside class="sidebar">
         <div class="logo">
-            <img src="images.html" alt="شعار" class="logo-img">
+            <img src="/static/images.png" alt="شعار" class="logo-img">
             <span class="logo-text">إدارة المرور</span>
         </div>
-    
+
         <ul class="menu">
-    
-            <li><a href="posss.html"><i class="icon">🏠</i><span>الرئيسية</span></a></li>
-            <li><a href="index.html"><i class="icon">📊</i><span>لوحة التحكم</span></a></li>
-            <li><a href="cars.html"><i class="icon">🚗</i><span>المركبات</span></a></li>
-            <li><a href="add-vehicle.html"><i class="icon">📄</i><span>تسجيل مركبة جديدة</span></a></li>
-            <li><a href="violations.html"><i class="icon">⚠️</i><span>المخالفات</span></a></li>
-            <li><a href="analysis.css"><i class="icon">📊</i><span>تحليلات البيانات</span></a></li>
-            <li><a href="user.html"><i class="icon">🧍‍♂️</i><span>المستخدمين</span></a></li>
-            <li><a href="fills.html" class="active"><i class="icon">📁</i><span>إدارة الملفات</span></a></li>
-            <li><a href="inspection.html"><i class="icon">📍</i><span>نقاط التفتيش</span></a></li>
-    
-    
+            <li><a href="/"><i class="icon">🏠</i><span>الرئيسية</span></a></li>
+            <li><a href="/dashboard"><i class="icon">📊</i><span>لوحة التحكم</span></a></li>
+            <li><a href="/vehicles"><i class="icon">🚗</i><span>المركبات</span></a></li>
+            <li><a href="/add-vehicle"><i class="icon">📄</i><span>تسجيل مركبة جديدة</span></a></li>
+            <li><a href="/violations"><i class="icon">⚠️</i><span>المخالفات</span></a></li>
+            <li><a href="/analysis"><i class="icon">📊</i><span>تحليلات البيانات</span></a></li>
+            <li><a href="/users"><i class="icon">🧍‍♂️</i><span>المستخدمين</span></a></li>
+            <li><a href="/files" class="active"><i class="icon">📁</i><span>إدارة الملفات</span></a></li>
+            <li><a href="/inspection"><i class="icon">📍</i><span>نقاط التفتيش</span></a></li>
+
             <!-- الصفحات الجديدة -->
-            <li><a href="#"><i class="icon">📈</i><span>الاحصائيات</span></a></li>
-            <li><a href="map.html"><i class="icon">🗺️</i><span>الخرائط</span></a></li>
-            <li><a href="#"><i class="icon">⚡</i><span>التنبؤات</span></a></li>
-            <li><a href="stting.html"><i class="icon">⚡</i><span>الاعدادات <span></a></li>
-            <li><a href="camera.html"><i class="icon">🎥</i><span>كاميرات المراقبة</span></a></li>
-            <li class="icon-aut"><a href="login.html"><i class="icon">🔐</i><span>تسجيل لخروج</span></a></li>
+            <li><a href="/statistics"><i class="icon">📈</i><span>الإحصائيات</span></a></li>
+            <li><a href="/map"><i class="icon">🗺️</i><span>الخرائط</span></a></li>
+            <li><a href="/prediction"><i class="icon">⚡</i><span>التنبؤات</span></a></li>
+            <li><a href="/settings"><i class="icon">🔧</i><span>الإعدادات</span></a></li>
+            <li><a href="/cameras"><i class="icon">🎥</i><span>كاميرات المراقبة</span></a></li>
+            <li class="icon-aut"><a href="/logout"><i class="icon">🔐</i><span>تسجيل الخروج</span></a></li>
         </ul>
     </aside>
-    
+
     <!-- ============ MAIN CONTENT ============ -->
     <section class="main">
-    
+
         <!-- NAVBAR -->
         <nav class="navbar">
             <div class="left-nav">
                 <span class="title">نظام المرور الذكي</span>
-                <span class="date">مارس 2029</span>
+                <span class="date">ديسمبر 2026</span>
             </div>
-    
+
             <div class="right-nav">
                 <i class="notify">🔔</i>
             </div>
         </nav>
+
         <section class="files-page">
-        
             <!-- Header -->
             <div class="files-header">
                 <h2>📁 إدارة الملفات الذكية</h2>
-        
+
                 <div class="files-actions">
-                    <input type="text" id="fileSearch" placeholder="🔍 ابحث عن ملف أو منطقة..." />
-                    <button class="btn upload-btn">⬆ رفع ملف</button>
+                    <input type="text" id="fileSearch" placeholder="🔍 ابحث عن ملف أو تصنيف...">
+                    <button type="button" class="btn upload-btn" id="openUploadModalBtn">⬆ رفع ملف</button>
                 </div>
             </div>
-        
+
             <!-- Files Grid -->
-            <div class="files-grid">
-        
-                <div class="file-card" data-area="الملك فهد">
-                    <div class="file-icon">📄</div>
-                    <h4>تقرير مخالفات - الملك فهد</h4>
-                    <p>PDF • 2.3MB</p>
-        
-                    <div class="file-tags">
-                        <span class="tag ai">AI</span>
-                        <span class="tag high">عالي الخطورة</span>
-                    </div>
-        
-                    <div class="file-buttons">
-                        <button class="view">👁 عرض</button>
-                        <button class="send">🚓 إرسال للدوريات</button>
-                    </div>
-                </div>
-        
-                <div class="file-card" data-area="النخيل">
-                    <div class="file-icon">📊</div>
-                    <h4>تحليل أسبوعي - النخيل</h4>
-                    <p>Excel • 1.1MB</p>
-        
-                    <div class="file-tags">
-                        <span class="tag medium">متوسط</span>
-                    </div>
-        
-                    <div class="file-buttons">
-                        <button class="view">👁 عرض</button>
-                        <button class="send">🚓 إرسال</button>
-                    </div>
-                </div>
-        
+            <div class="files-grid" id="filesGrid">
+                <p>جاري تحميل الملفات...</p>
             </div>
-        
         </section>
-          <script src="fills.js"></script>
+    </main>
+
+    <!-- Upload File Modal -->
+    <div class="modal-backdrop" id="uploadModal">
+        <div class="modal-box">
+            <h3>⬆ تسجيل / رفع ملف</h3>
+            <form id="uploadForm">
+                <div class="form-row">
+                    <label for="fileInput">اختر ملفاً (اختياري)</label>
+                    <input type="file" id="fileInput">
+                </div>
+                <div class="form-row">
+                    <label for="filenameInput">اسم الملف</label>
+                    <input type="text" id="filenameInput" required placeholder="مثال: تقرير_المخالفات.pdf">
+                </div>
+                <div class="form-row">
+                    <label for="categoryInput">التصنيف / المنطقة</label>
+                    <input type="text" id="categoryInput" placeholder="مثال: تقارير / الملك فهد">
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn upload-btn">حفظ</button>
+                    <button type="button" class="btn" id="closeUploadModalBtn">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_FILES = "/api/files";
+        let filesCache = [];
+
+        const grid = document.getElementById("filesGrid");
+        const modal = document.getElementById("uploadModal");
+        const form = document.getElementById("uploadForm");
+        const fileInput = document.getElementById("fileInput");
+        const searchInput = document.getElementById("fileSearch");
+
+        function formatSize(bytes) {
+            const n = Number(bytes) || 0;
+            if (!n) return "غير محدد";
+            if (n < 1024) return `${n} B`;
+            if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+            return `${(n / (1024 * 1024)).toFixed(2)} MB`;
+        }
+
+        function renderFiles(items) {
+            if (!items.length) {
+                grid.innerHTML = "<p>لا توجد ملفات مسجلة في قاعدة البيانات</p>";
+                return;
+            }
+
+            grid.innerHTML = items.map((f) => `
+                <div class="file-card" data-area="${f.category || ""}">
+                    <div class="file-icon">📄</div>
+                    <h4>${f.filename || "ملف"}</h4>
+                    <p>${f.file_type || "ملف"} • ${formatSize(f.size)}</p>
+                    <div class="file-tags">
+                        <span class="tag ai">${f.category || "عام"}</span>
+                    </div>
+                    <div class="file-buttons">
+                        <button type="button" class="delete" onclick="deleteFile(${f.id})">🗑 حذف</button>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        async function loadFiles() {
+            const res = await fetch(API_FILES, { credentials: "include" });
+            if (res.status === 401) {
+                window.location.href = "/login";
+                return;
+            }
+            if (!res.ok) {
+                grid.innerHTML = "<p>تعذر تحميل الملفات (تأكد من إضافة مسارات /api/files في routes_crud.py)</p>";
+                return;
+            }
+            filesCache = await res.json();
+            renderFiles(filesCache);
+        }
+
+        async function deleteFile(id) {
+            if (!confirm("هل أنت متأكد من حذف هذا الملف؟")) return;
+            const res = await fetch(`${API_FILES}/${id}`, {
+                method: "DELETE",
+                credentials: "include",
+            });
+            if (res.status === 401) {
+                window.location.href = "/login";
+                return;
+            }
+            if (!res.ok) {
+                alert("تعذر حذف الملف");
+                return;
+            }
+            await loadFiles();
+        }
+
+        fileInput.addEventListener("change", () => {
+            const chosen = fileInput.files?.[0];
+            if (chosen && !document.getElementById("filenameInput").value) {
+                document.getElementById("filenameInput").value = chosen.name;
+            }
+        });
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const chosen = fileInput.files?.[0];
+            const filename = document.getElementById("filenameInput").value.trim();
+            const category = document.getElementById("categoryInput").value.trim() || "عام";
+
+            let res;
+            if (chosen) {
+                const fd = new FormData();
+                fd.append("file", chosen);
+                fd.append("filename", filename || chosen.name);
+                fd.append("category", category);
+                res = await fetch(API_FILES, {
+                    method: "POST",
+                    credentials: "include",
+                    body: fd,
+                });
+            } else {
+                const ext = filename.includes(".") ? filename.split(".").pop().toLowerCase() : "file";
+                res = await fetch(API_FILES, {
+                    method: "POST",
+                    credentials: "include",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        filename,
+                        file_type: ext,
+                        size: 0,
+                        category,
+                    }),
+                });
+            }
+
+            if (res.status === 401) {
+                window.location.href = "/login";
+                return;
+            }
+            if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                alert(err.detail || "تعذر حفظ الملف");
+                return;
+            }
+
+            form.reset();
+            modal.style.display = "none";
+            await loadFiles();
+        });
+
+        searchInput.addEventListener("input", (e) => {
+            const q = e.target.value.trim().toLowerCase();
+            const filtered = filesCache.filter((f) =>
+                [f.filename, f.file_type, f.category]
+                    .filter(Boolean)
+                    .some((v) => String(v).toLowerCase().includes(q))
+            );
+            renderFiles(filtered);
+        });
+
+        document.getElementById("openUploadModalBtn").addEventListener("click", () => {
+            modal.style.display = "flex";
+        });
+        document.getElementById("closeUploadModalBtn").addEventListener("click", () => {
+            modal.style.display = "none";
+        });
+        document.addEventListener("DOMContentLoaded", loadFiles);
+    </script>
 </body>
-
 </html>
-
