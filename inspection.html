@@ -32,19 +32,23 @@
             font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
             background: var(--bg-page);
             color: var(--text-main);
-            display: flex;
             min-height: 100vh;
         }
 
         .sidebar {
-            width: 250px;
-            background: var(--bg-sidebar);
-            color: #e2e8f0;
-            padding: 18px 14px;
-            flex-shrink: 0;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
+            position: fixed !important;
+            top: 0 !important;
+            right: 0 !important;
+            width: 250px !important;
+            height: 100vh !important;
+            overflow-y: auto !important;
+            background: var(--bg-sidebar) !important;
+            color: #e2e8f0 !important;
+            padding: 18px 14px !important;
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 16px !important;
+            z-index: 900 !important;
         }
 
         .logo {
@@ -74,7 +78,16 @@
         .menu li.active a { background: var(--primary); color: #fff; font-weight: 600; }
         .menu li.icon-aut { margin-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 10px; }
 
-        .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+        .main {
+            margin-right: 250px !important;
+            width: calc(100% - 250px) !important;
+            min-height: 100vh !important;
+            display: flex !important;
+            flex-direction: column !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+            transform: none !important;
+        }
 
         .navbar {
             background: var(--bg-surface);
@@ -90,7 +103,15 @@
         .left-nav .date { color: var(--text-muted); font-size: 13px; }
         .notify { font-style: normal; font-size: 18px; }
 
-        .checkpoints-page { padding: 24px; display: flex; flex-direction: column; gap: 20px; }
+        .stats-page,
+        .checkpoints-page {
+            display: block !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+            transform: none !important;
+        }
+
+        .checkpoints-page { padding: 24px; display: flex !important; flex-direction: column; gap: 20px; }
 
         .page-header {
             display: flex;
@@ -229,8 +250,15 @@
         .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 
         @media (max-width: 900px) {
-            body { flex-direction: column; }
-            .sidebar { width: 100%; }
+            .sidebar {
+                position: static !important;
+                width: 100% !important;
+                height: auto !important;
+            }
+            .main {
+                margin-right: 0 !important;
+                width: 100% !important;
+            }
             .toolbar input { min-width: 100%; }
         }
     </style>
@@ -240,4 +268,63 @@
     <aside class="sidebar">
         <div class="logo">
             <img src="/static/images.png" alt="شعار" class="logo-img">
-            <span class="logo-
+            <span class="logo-text">إدارة المرور</span>
+        </div>
+
+        <ul class="menu">
+            <li><a href="/"><i class="icon">🏠</i><span>الرئيسية</span></a></li>
+            <li><a href="/dashboard"><i class="icon">📊</i><span>لوحة التحكم</span></a></li>
+            <li><a href="/vehicles"><i class="icon">🚗</i><span>المركبات</span></a></li>
+            <li><a href="/add-vehicle"><i class="icon">📄</i><span>تسجيل مركبة جديدة</span></a></li>
+            <li><a href="/violations"><i class="icon">⚠️</i><span>المخالفات</span></a></li>
+            <li><a href="/analysis"><i class="icon">📊</i><span>تحليلات البيانات</span></a></li>
+            <li><a href="/users"><i class="icon">🧍‍♂️</i><span>المستخدمين</span></a></li>
+            <li><a href="/files"><i class="icon">📁</i><span>إدارة الملفات</span></a></li>
+            <li class="active"><a href="/inspection"><i class="icon">📍</i><span>نقاط التفتيش</span></a></li>
+            <li><a href="/statistics"><i class="icon">📈</i><span>الإحصائيات</span></a></li>
+            <li><a href="/map"><i class="icon">🗺️</i><span>الخرائط</span></a></li>
+            <li><a href="/prediction"><i class="icon">⚡</i><span>التنبؤات</span></a></li>
+            <li><a href="/settings"><i class="icon">🔧</i><span>الإعدادات</span></a></li>
+            <li><a href="/cameras"><i class="icon">🎥</i><span>كاميرات المراقبة</span></a></li>
+            <li class="icon-aut"><a href="/logout"><i class="icon">🔐</i><span>تسجيل الخروج</span></a></li>
+        </ul>
+    </aside>
+
+    <!-- ============ MAIN CONTENT ============ -->
+    <section class="main">
+        <!-- NAVBAR -->
+        <nav class="navbar">
+            <div class="left-nav">
+                <span class="title">نظام المرور الذكي</span>
+                <span class="date" id="currentDateLabel">ديسمبر 2026</span>
+            </div>
+            <div class="right-nav">
+                <i class="notify" title="التنبيهات">🔔</i>
+            </div>
+        </nav>
+
+        <section class="stats-page">
+            <section class="checkpoints-page">
+                <!-- Header -->
+                <div class="page-header">
+                    <h2>🚧 إدارة نقاط التفتيش الذكية</h2>
+                    <button type="button" class="btn-add" id="openInspectionModalBtn">+ إضافة نقطة تفتيش</button>
+                </div>
+
+                <div id="inspectionBanner" class="banner" role="status" aria-live="polite"></div>
+
+                <!-- Live KPIs -->
+                <div class="checkpoint-kpis">
+                    <div class="kpi">
+                        <h4>نقاط نشطة</h4>
+                        <span class="num" id="kpiActivePoints">0</span>
+                    </div>
+                    <div class="kpi warning">
+                        <h4>نقاط مزدحمة</h4>
+                        <span class="num" id="kpiBusyPoints">0</span>
+                    </div>
+                    <div class="kpi danger">
+                        <h4>نقاط مغلقة / حرجة</h4>
+                        <span class="num" id="kpiClosedPoints">0</span>
+                    </div>
+                    <div class="kpi
