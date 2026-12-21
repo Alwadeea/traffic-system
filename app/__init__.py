@@ -1,5 +1,5 @@
 ﻿from . import model as models
-from . import curd
-from . import curd as crud
+from . import crud
+from . import crud as crud
 from . import schemas
 from . import database
