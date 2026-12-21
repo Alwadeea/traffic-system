@@ -291,7 +291,7 @@ HTML_REDIRECTS = {
     "/login.html": "/login",
     "/fills.html": "/files",
     "/inspection.html": "/inspection",
-    "/statistics.html": "/statistics",
+    "/statistic.html": "/statistics",
     "/map.html": "/map",
     "/prediction.html": "/prediction",
     "/stting.html": "/settings",
