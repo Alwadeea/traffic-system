@@ -28,11 +28,10 @@
         }
 
         .feature-card {
-            display: flex !important;
-            justify-content: space-between !important;
-            align-items: center !important;
-            gap: 16px !important;
-            overflow: hidden !important;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
             background: #fff;
             border-radius: 14px;
             padding: 18px 20px;
@@ -48,50 +47,13 @@
             color: #475569;
             font-size: 0.92rem;
         }
-
-        .feature-icon-box {
-            width: 68px !important;
-            height: 68px !important;
-            min-width: 68px !important;
-            max-width: 68px !important;
-            flex: 0 0 68px !important;
-            border-radius: 16px !important;
-            overflow: hidden !important;
-            display: flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12);
+        .feature-placeholder {
+            width: 78px;
+            height: 96px;
+            flex-shrink: 0;
+            border-radius: 12px;
+            background: #d1d5db;
         }
-        .feature-icon-box svg {
-            width: 32px !important;
-            height: 32px !important;
-            min-width: 32px !important;
-            min-height: 32px !important;
-            max-width: 32px !important;
-            max-height: 32px !important;
-            display: block !important;
-            flex-shrink: 0 !important;
-            stroke-width: 2;
-            fill: none;
-        }
-
-        .icon-blue {
-            background: linear-gradient(135deg, #2563eb, #06b6d4) !important;
-            color: #ffffff !important;
-        }
-        .icon-emerald {
-            background: linear-gradient(135deg, #059669, #10b981) !important;
-            color: #ffffff !important;
-        }
-        .icon-amber {
-            background: linear-gradient(135deg, #d97706, #f59e0b) !important;
-            color: #ffffff !important;
-        }
-        .icon-violet {
-            background: linear-gradient(135deg, #4f46e5, #8b5cf6) !important;
-            color: #ffffff !important;
-        }
-
         .stars {
             color: #f59e0b;
             font-size: 14px;
@@ -115,4 +77,120 @@
             <li><a href="/dashboard"><i>📊</i><span>لوحة التحكم</span></a></li>
             <li><a href="/vehicles"><i>🚗</i><span>المركبات</span></a></li>
             <li><a href="/add-vehicle"><i>📄</i><span>تسجيل مركبة جديدة</span></a></li>
-            <li><a href="/violations">
+            <li><a href="/violations"><i>⚠️</i><span>المخالفات</span></a></li>
+            <li><a href="/analysis"><i>📊</i><span>تحليلات البيانات</span></a></li>
+            <li><a href="/users"><i>🧍‍♂️</i><span>المستخدمين</span></a></li>
+            <li><a href="/files"><i>📁</i><span>إدارة الملفات</span></a></li>
+            <li><a href="/inspection"><i>📍</i><span>نقاط التفتيش</span></a></li>
+
+            <!-- الصفحات الجديدة -->
+            <li><a href="/statistics"><i>📈</i><span>الإحصائيات</span></a></li>
+            <li><a href="/map"><i>🗺️</i><span>الخرائط</span></a></li>
+            <li><a href="/prediction"><i>⚡</i><span>التنبؤات</span></a></li>
+            <li><a href="/settings"><i class="icon">⚙️</i><span>الإعدادات</span></a></li>
+            <li><a href="/cameras"><i>🎥</i><span>كاميرات المراقبة</span></a></li>
+            <li class="logout"><a href="/logout"><i>🔐</i><span>تسجيل الخروج</span></a></li>
+        </ul>
+    </aside>
+
+    <!-- ============ MAIN CONTENT ============ -->
+    <section class="main">
+
+        <!-- NAVBAR -->
+        <nav class="navbar">
+            <div class="nav-left">
+                <span class="big-title">نظام المرور الذكي</span>
+                <span class="date" id="homeDate">ديسمبر 2026</span>
+            </div>
+
+            <div class="nav-right">
+                <i class="notify" id="sessionStatusIcon" title="حالة الجلسة">🔔</i>
+            </div>
+        </nav>
+
+        <!-- ============ LANDING HERO SECTION ============ -->
+        <header class="hero">
+            <div class="hero-text">
+                <h1>مرحباً بك في نظام المرور الذكي</h1>
+                <p>
+                    نظام ذكي لإدارة حركة المرور، تحليل البيانات، التنبؤ بالمخالفات،
+                    ومعالجة المعلومات بدقة عالية لضمان طرق آمنة وسلسة.
+                </p>
+
+                <div class="hero-btns">
+                    <a href="/dashboard"><button type="button" class="hero-btn">لوحة التحكم</button></a>
+                    <a href="/services"><button type="button" class="hero-btn-outline">عرض الخدمات</button></a>
+                </div>
+            </div>
+
+            <div class="hero-img">
+                <img src="/static/images.png" alt="نظام المرور الذكي">
+            </div>
+        </header>
+
+        <!-- ============ MINI DASHBOARD SECTION ============ -->
+        <section class="dashboard-mini">
+            <div class="mini-kpis" id="miniKpis">
+                <div class="mini-kpi"><span>مركبات اليوم</span><strong id="homeVehiclesToday">—</strong></div>
+                <div class="mini-kpi"><span>مخالفات اليوم</span><strong id="homeViolationsToday">—</strong></div>
+                <div class="mini-kpi"><span>الحالات الحرجة</span><strong id="homeCriticalCases">—</strong></div>
+                <div class="mini-kpi"><span>المستخدمون</span><strong id="homeUsersCount">—</strong></div>
+            </div>
+
+            <div class="feature-card">
+                <div>
+                    <h3>من نحن</h3>
+                    <p>نظام إدارة وتحليل المخالفات المرورية باستخدام الذكاء الاصطناعي.</p>
+                    <div class="stars">★★★★★</div>
+                </div>
+                <div class="feature-placeholder" aria-hidden="true"></div>
+            </div>
+
+            <div class="feature-card">
+                <div>
+                    <h3>متابعة فورية</h3>
+                    <p>نقدم حلولاً ذكية لتسهيل متابعة وإدارة بيانات المرور والدوريات.</p>
+                    <div class="stars">★★★★★</div>
+                </div>
+                <div class="feature-placeholder" aria-hidden="true"></div>
+            </div>
+
+            <div class="feature-card">
+                <div>
+                    <h3>مرحباً بك في برنامج الإدارة الذكي</h3>
+                    <p>هنا يمكنك إدارة النظام بسهولة وعرض جميع البيانات بشكل متقدم.</p>
+                </div>
+                <div class="feature-placeholder" aria-hidden="true"></div>
+            </div>
+
+            <div class="feature-card">
+                <div>
+                    <h3>تكامل كامل</h3>
+                    <p>ربط مباشر مع قاعدة البيانات لإدارة المركبات، المخالفات، الكاميرات، والملفات.</p>
+                </div>
+                <div class="feature-placeholder" aria-hidden="true"></div>
+            </div>
+        </section>
+
+    </section>
+
+    <script>
+        async function loadHomeSummary() {
+            try {
+                const res = await fetch("/api/dashboard/summary", { credentials: "include" });
+                if (!res.ok) return;
+                const data = await res.json();
+
+                document.getElementById("homeVehiclesToday").textContent = data.vehicles_today ?? 0;
+                document.getElementById("homeViolationsToday").textContent = data.violations_today ?? 0;
+                document.getElementById("homeCriticalCases").textContent = data.critical_cases ?? 0;
+                document.getElementById("homeUsersCount").textContent = data.users_count ?? 0;
+            } catch (err) {
+                console.error("Home summary error:", err);
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", loadHomeSummary);
+    </script>
+</body>
+</html>
