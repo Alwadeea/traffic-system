@@ -2,11 +2,12 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>نظام المرور الذكي</title>
     <link rel="stylesheet" href="/static/style.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-        <link rel="stylesheet" href="/static/active.css">
-      <script src="/static/active.js"></script>
+    <link rel="stylesheet" href="/static/active.css">
+    <script src="/static/active.js"></script>
 </head>
 
 <body>
@@ -14,30 +15,28 @@
     <!-- ============ SIDEBAR ============ -->
     <aside class="sidebar">
         <div class="logo">
-            <img src="images.png" alt="شعار" class="logo-img"> 
+            <img src="/static/images.png" alt="شعار" class="logo-img">
             <span class="logo-text">إدارة المرور</span>
         </div>
 
         <ul class="menu">
-
-            <li><a href="posss.html"><i class="icon">🏠</i><span>الرئيسية</span></a></li>
-            <li><a href="index.html"><i class="icon">📊</i><span>لوحة التحكم</span></a></li>
-            <li><a href="car.html"><i class="icon">🚗</i><span>المركبات</span></a></li>
-            <li><a href="add-vehicle.html"><i class="icon">📄</i><span>تسجيل مركبة جديدة</span></a></li>
-            <li><a href="statistics.html"><i class="icon">⚠️</i><span>المخالفات</span></a></li>
-            <li><a href="analysis.html"><i class="icon">📊</i><span>تحليلات البيانات</span></a></li>
-            <li><a href="user.html"><i class="icon">🧍‍♂️</i><span>المستخدمين</span></a></li>
-            <li><a href="fills.html"><i class="icon">📁</i><span>إدارة الملفات</span></a></li>
-            <li><a href="inspection.html"><i class="icon">📍</i><span>نقاط التفتيش</span></a></li>
-           
+            <li><a href="/"><i class="icon">🏠</i><span>الرئيسية</span></a></li>
+            <li><a href="/dashboard" class="active"><i class="icon">📊</i><span>لوحة التحكم</span></a></li>
+            <li><a href="/vehicles"><i class="icon">🚗</i><span>المركبات</span></a></li>
+            <li><a href="/add-vehicle"><i class="icon">📄</i><span>تسجيل مركبة جديدة</span></a></li>
+            <li><a href="/violations"><i class="icon">⚠️</i><span>المخالفات</span></a></li>
+            <li><a href="/analysis"><i class="icon">📊</i><span>تحليلات البيانات</span></a></li>
+            <li><a href="/users"><i class="icon">🧍‍♂️</i><span>المستخدمين</span></a></li>
+            <li><a href="/files"><i class="icon">📁</i><span>إدارة الملفات</span></a></li>
+            <li><a href="/inspection"><i class="icon">📍</i><span>نقاط التفتيش</span></a></li>
 
             <!-- الصفحات الجديدة -->
-            <li><a href="statistic.html"><i class="icon">📈</i><span>الاحصائيات</span></a></li>
-            <li><a href="map.html"><i class="icon">🗺️</i><span>الخرائط</span></a></li>
-            <li><a href="prediction.html"><i class="icon">⚡</i><span>التنبؤات</span></a></li>
-            <li><a href="stting.html"><i class="icon">⚙️</i><span>الاعدادات</span></a></li>
-            <li><a href="camera.html"><i class="icon">🎥</i><span>كاميرات المراقبة</span></a></li>
-            <li class="icon-aut"><a href="login.html"><i class="icon">🔐</i><span>تسجيل لخروج</span></a></li>
+            <li><a href="/statistics"><i class="icon">📈</i><span>الإحصائيات</span></a></li>
+            <li><a href="/map"><i class="icon">🗺️</i><span>الخرائط</span></a></li>
+            <li><a href="/prediction"><i class="icon">⚡</i><span>التنبؤات</span></a></li>
+            <li><a href="/settings"><i class="icon">⚙️</i><span>الإعدادات</span></a></li>
+            <li><a href="/cameras"><i class="icon">🎥</i><span>كاميرات المراقبة</span></a></li>
+            <li class="icon-aut"><a href="/logout"><i class="icon">🔐</i><span>تسجيل الخروج</span></a></li>
         </ul>
     </aside>
 
@@ -48,7 +47,7 @@
         <nav class="navbar">
             <div class="left-nav">
                 <span class="title">نظام المرور الذكي</span>
-                <span class="date">مارس 2029</span>
+                <span class="date" id="dashboardDate">ديسمبر 2026</span>
             </div>
 
             <div class="right-nav">
@@ -56,22 +55,19 @@
             </div>
         </nav>
 
-        <!-- PAGE TITLE <-->
-           <div class="content">
+        <!-- PAGE TITLE -->
+        <div class="content">
+            <h2>📊 لوحة التحكم - تحليل المرور</h2>
 
-        <h2>📊 لوحة التحكم - تحليل المرور</h2>
-
-        <!-- مربعات الإحصائيات -->
-        <div class="stats-boxes">
-            <div class="box">عدد المركبات اليوم <br><b>342</b></div>
-            <div class="box">مخالفات اليوم <br><b>28</b></div>
-            <div class="box">الحالات الحرجة <br><b>4</b></div>
-            <div class="box">عدد المستخدمين <br><b>1560</b></div>
+            <!-- مربعات الإحصائيات -->
+            <div class="stats-boxes">
+                <div class="box">عدد المركبات اليوم <br><b id="vehiclesToday">0</b></div>
+                <div class="box">مخالفات اليوم <br><b id="violationsToday">0</b></div>
+                <div class="box">الحالات الحرجة <br><b id="criticalCases">0</b></div>
+                <div class="box">عدد المستخدمين <br><b id="usersCount">0</b></div>
+            </div>
         </div>
 
-    </div>
-        
-        
         <h2 class="section-title">الإحصائيات اليومية</h2>
 
         <!-- DAILY STATS GRAPHS -->
@@ -82,8 +78,8 @@
 
         <!-- BUTTONS BELOW DAILY CHARTS -->
         <div class="button-row">
-          <a href="patrols.html">  <button class="btn">التواصل مع الدوريات</button></a>
-             <a href="camera.html"> <button class="btn">مشاهدة الكاميرات</button></a>
+            <a href="/patrols"><button type="button" class="btn">التواصل مع الدوريات</button></a>
+            <a href="/cameras"><button type="button" class="btn">مشاهدة الكاميرات</button></a>
         </div>
 
         <!-- PREVIOUS STATS TITLE -->
@@ -96,11 +92,105 @@
         </div>
 
         <div class="more-info">
-            <a href="thanks.html">اضغط هنا للحصول على مزيد من المعلومات</a>
+            <a href="/analysis">اضغط هنا للحصول على مزيد من المعلومات</a>
         </div>
 
     </section>
 
-    <script src="ss.js"></script>
+    <script>
+        let daily1Chart = null;
+        let daily2Chart = null;
+        let prev1Chart = null;
+        let prev2Chart = null;
+
+        async function fetchDashboardJson(url) {
+            const res = await fetch(url, { credentials: "include" });
+            if (res.status === 401) {
+                window.location.href = "/login";
+                return null;
+            }
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
+        }
+
+        function renderCharts(daily) {
+            const labels = daily?.labels || [];
+            const violations = daily?.violations || [];
+            const vehicles = daily?.vehicles || [];
+
+            if (daily1Chart) daily1Chart.destroy();
+            const c1 = document.getElementById("daily1");
+            if (c1 && window.Chart) {
+                daily1Chart = new Chart(c1, {
+                    type: "line",
+                    data: {
+                        labels,
+                        datasets: [{ label: "المخالفات اليومية", data: violations, borderWidth: 2 }],
+                    },
+                    options: { responsive: true },
+                });
+            }
+
+            if (daily2Chart) daily2Chart.destroy();
+            const c2 = document.getElementById("daily2");
+            if (c2 && window.Chart) {
+                daily2Chart = new Chart(c2, {
+                    type: "bar",
+                    data: {
+                        labels,
+                        datasets: [{ label: "المركبات اليومية", data: vehicles, borderWidth: 1 }],
+                    },
+                    options: { responsive: true },
+                });
+            }
+
+            if (prev1Chart) prev1Chart.destroy();
+            const p1 = document.getElementById("prev1");
+            if (p1 && window.Chart) {
+                prev1Chart = new Chart(p1, {
+                    type: "line",
+                    data: {
+                        labels,
+                        datasets: [{ label: "تراكمي المخالفات", data: violations, borderWidth: 2 }],
+                    },
+                    options: { responsive: true },
+                });
+            }
+
+            if (prev2Chart) prev2Chart.destroy();
+            const p2 = document.getElementById("prev2");
+            if (p2 && window.Chart) {
+                prev2Chart = new Chart(p2, {
+                    type: "bar",
+                    data: {
+                        labels,
+                        datasets: [{ label: "تراكمي المركبات", data: vehicles, borderWidth: 1 }],
+                    },
+                    options: { responsive: true },
+                });
+            }
+        }
+
+        async function loadDashboard() {
+            try {
+                const [summary, daily] = await Promise.all([
+                    fetchDashboardJson("/api/dashboard/summary"),
+                    fetchDashboardJson("/api/dashboard/daily-stats"),
+                ]);
+                if (!summary) return;
+
+                document.getElementById("vehiclesToday").textContent = summary.vehicles_today ?? 0;
+                document.getElementById("violationsToday").textContent = summary.violations_today ?? 0;
+                document.getElementById("criticalCases").textContent = summary.critical_cases ?? 0;
+                document.getElementById("usersCount").textContent = summary.users_count ?? 0;
+
+                renderCharts(daily);
+            } catch (err) {
+                console.error("Dashboard load error:", err);
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", loadDashboard);
+    </script>
 </body>
 </html>
