@@ -1,13 +1,15 @@
 const preEmail = localStorage.getItem("pre_user_email");
-const preRole = localStorage.getItem("pre_user_role");
-
 if (preEmail) {
     document.getElementById("username").value = preEmail;
 }
-document.getElementById("loginBtn").addEventListener("click", () => {
 
-    const role = document.getElementById("role").value;
-    const username = document.getElementById("username").value;
+const loginBtn = document.getElementById("loginBtn");
+
+loginBtn.addEventListener("click", async (e) => {
+    e.preventDefault();
+
+    const role = document.getElementById("role").value.trim();
+    const username = document.getElementById("username").value.trim();
     const password = document.getElementById("password").value;
 
     if (!role || !username || !password) {
@@ -15,23 +17,33 @@ document.getElementById("loginBtn").addEventListener("click", () => {
         return;
     }
 
-    // ===== MOCK AUTH =====
-    const token = generateToken(role, username);
+    loginBtn.disabled = true;
 
-    localStorage.setItem("auth_token", token);
-    localStorage.setItem("user_role", role);
-    localStorage.setItem("user_name", username);
+    try {
+        const res = await fetch("/api/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({ role, username, password })
+        });
 
-    // Redirect
-    window.location.href = "users-secure.html";
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+            alert(data.detail || "❌ فشل تسجيل الدخول، تحقق من البيانات والصلاحية");
+            return;
+        }
+
+        if (data.access_token) {
+            localStorage.setItem("auth_token", data.access_token);
+        }
+        localStorage.setItem("user_role", data.role || role);
+        localStorage.setItem("user_name", data.username || username);
+
+        window.location.href = "/dashboard";
+    } catch (err) {
+        alert("⚠️ تعذر الاتصال بالخادم أثناء تسجيل الدخول");
+    } finally {
+        loginBtn.disabled = false;
+    }
 });
-
-// TOKEN GENERATOR (Mock JWT)
-function generateToken(role, username) {
-    const payload = {
-        role,
-        username,
-        time: new Date().getTime()
-    };
-    return btoa(JSON.stringify(payload));
-}
