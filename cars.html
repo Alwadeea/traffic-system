@@ -12,43 +12,45 @@
 
 <body>
 
-  <!-- ====== ADD VEHICLE MODAL ====== -->
+  <!-- ====== ADD / EDIT VEHICLE MODAL ====== -->
   <div class="modal" id="vehicleModal">
     <div class="modal-content">
-      <h2>➕ إضافة مركبة جديدة</h2>
+      <h2 id="modalTitle">➕ إضافة مركبة جديدة</h2>
 
       <form id="vehicleForm">
+        <input type="hidden" id="vehicleId">
+
         <div class="form-group">
-          <label>رقم اللوحة</label>
-          <input type="text" required>
+          <label for="plateInput">رقم اللوحة</label>
+          <input type="text" id="plateInput" required>
         </div>
 
         <div class="form-group">
-          <label>اسم المالك</label>
-          <input type="text" required>
+          <label for="ownerInput">اسم المالك</label>
+          <input type="text" id="ownerInput" required>
         </div>
 
         <div class="form-group">
-          <label>نوع المركبة</label>
-          <select required>
+          <label for="typeInput">نوع المركبة</label>
+          <select id="typeInput" required>
             <option value="">اختر النوع</option>
-            <option>سيارة</option>
-            <option>شاحنة</option>
-            <option>دراجة</option>
-            <option>حافلة</option>
+            <option value="سيارة">سيارة</option>
+            <option value="شاحنة">شاحنة</option>
+            <option value="دراجة">دراجة</option>
+            <option value="حافلة">حافلة</option>
           </select>
         </div>
 
         <div class="form-group">
-          <label>لون المركبة</label>
-          <input type="text">
+          <label for="colorInput">لون المركبة</label>
+          <input type="text" id="colorInput">
         </div>
 
         <div class="form-group">
-          <label>حالة الترخيص</label>
-          <select>
-            <option>سارية</option>
-            <option>منتهية</option>
+          <label for="statusInput">حالة الترخيص</label>
+          <select id="statusInput">
+            <option value="سارية">سارية</option>
+            <option value="منتهية">منتهية</option>
           </select>
         </div>
 
@@ -69,37 +71,37 @@
   <!-- ====== SIDEBAR ====== -->
   <aside class="sidebar">
     <ul class="menu">
-      <a href="posss.html">
+      <a href="/">
         <li>🏠 الرئيسية</li>
       </a>
-      <a href="index.html">
+      <a href="/dashboard">
         <li>📊 لوحة التحكم</li>
       </a>
-      <a href="analysis.html">
+      <a href="/analysis">
         <li>📁 تحليلات البيانات</li>
       </a>
-      <a href="cars.html" class="active">
+      <a href="/vehicles" class="active">
         <li>🚗 المركبات</li>
       </a>
-      <a href="">
+      <a href="/violations">
         <li>⚠️ المخالفات</li>
       </a>
-      <a href="user.html">
+      <a href="/users">
         <li>🧍‍♂️ المستخدمين</li>
       </a>
-      <a href="fills.html">
+      <a href="/files">
         <li>📁 إدارة الملفات</li>
       </a>
-      <a href="">
+      <a href="/inspection">
         <li>📍 نقاط التفتيش</li>
       </a>
-      <a href="camera.html">
+      <a href="/cameras">
         <li>🎥 كاميرات المراقبة</li>
       </a>
-      <a href="stting.html">
+      <a href="/settings">
         <li>🔧 الإعدادات</li>
       </a>
-      <a href="login.html">
+      <a href="/logout">
         <li>🔐 تسجيل الخروج</li>
       </a>
     </ul>
@@ -114,24 +116,24 @@
     <div class="cards">
       <div class="card">
         <h3>إجمالي المركبات</h3>
-        <p class="num">324</p>
+        <p class="num" id="totalVehicles">0</p>
       </div>
 
       <div class="card">
         <h3>المركبات غير المجددة</h3>
-        <p class="num red">89</p>
+        <p class="num red" id="expiredVehicles">0</p>
       </div>
 
       <div class="card">
         <h3>المركبات المضافة هذا الشهر</h3>
-        <p class="num">27</p>
+        <p class="num" id="monthlyVehicles">0</p>
       </div>
     </div>
 
     <!-- ====== SEARCH + BUTTON ====== -->
     <div class="actions">
       <input type="text" id="searchInput" placeholder="🔍 ابحث عن مركبة عبر الرقم أو النوع...">
-      <button class="add-btn">+ إضافة مركبة</button>
+      <button type="button" class="add-btn" id="openModalBtn">+ إضافة مركبة</button>
     </div>
 
     <!-- ====== VEHICLES TABLE ====== -->
@@ -149,37 +151,163 @@
         </thead>
         <tbody id="vehicleTable">
           <tr>
-            <td>5482 – خ</td>
-            <td>أحمد علي</td>
-            <td>تويوتا كورولا</td>
-            <td>أبيض</td>
-            <td><span class="status ok">سارية</span></td>
-            <td>
-              <button class="edit">تعديل</button>
-              <button class="delete">حذف</button>
-            </td>
+            <td colspan="6">جاري تحميل المركبات...</td>
           </tr>
-
-          <tr>
-            <td>9981 – ن</td>
-            <td>سعاد عمر</td>
-            <td>هيونداي أكسنت</td>
-            <td>أسود</td>
-            <td><span class="status late">منتهية</span></td>
-            <td>
-              <button class="edit">تعديل</button>
-              <button class="delete">حذف</button>
-            </td>
-
-          </tr>
-
         </tbody>
       </table>
     </div>
 
   </main>
 
-  <script src="cars.js"></script>
+  <script>
+    const API_VEHICLES = "/api/vehicles";
+    let vehiclesCache = [];
+
+    const modal = document.getElementById("vehicleModal");
+    const form = document.getElementById("vehicleForm");
+    const tbody = document.getElementById("vehicleTable");
+    const searchInput = document.getElementById("searchInput");
+
+    function openModal(vehicle = null) {
+      document.getElementById("modalTitle").textContent = vehicle
+        ? "✏️ تعديل مركبة"
+        : "➕ إضافة مركبة جديدة";
+
+      document.getElementById("vehicleId").value = vehicle ? vehicle.id : "";
+      document.getElementById("plateInput").value = vehicle ? (vehicle.plate_number || "") : "";
+      document.getElementById("ownerInput").value = vehicle ? (vehicle.owner_name || "") : "";
+      document.getElementById("typeInput").value = vehicle ? (vehicle.vehicle_type || "") : "";
+      document.getElementById("colorInput").value = vehicle ? (vehicle.color || "") : "";
+      document.getElementById("statusInput").value = vehicle ? (vehicle.license_status || "سارية") : "سارية";
+
+      modal.style.display = "flex";
+    }
+
+    function closeModal() {
+      modal.style.display = "none";
+      form.reset();
+      document.getElementById("vehicleId").value = "";
+    }
+
+    function updateCards(items) {
+      document.getElementById("totalVehicles").textContent = items.length;
+      const expired = items.filter((v) => v.license_status === "منتهية").length;
+      document.getElementById("expiredVehicles").textContent = expired;
+      document.getElementById("monthlyVehicles").textContent = items.length;
+    }
+
+    function renderTable(items) {
+      if (!items.length) {
+        tbody.innerHTML = `<tr><td colspan="6">لا توجد مركبات مسجلة</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = items.map((v) => {
+        const isExpired = v.license_status === "منتهية";
+        const badgeClass = isExpired ? "late" : "ok";
+        const statusText = v.license_status || "سارية";
+
+        return `
+          <tr>
+            <td>${v.plate_number || ""}</td>
+            <td>${v.owner_name || "-"}</td>
+            <td>${v.vehicle_type || "-"}</td>
+            <td>${v.color || "-"}</td>
+            <td><span class="status ${badgeClass}">${statusText}</span></td>
+            <td>
+              <button type="button" class="edit" onclick="editVehicle(${v.id})">تعديل</button>
+              <button type="button" class="delete" onclick="deleteVehicle(${v.id})">حذف</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function loadVehicles() {
+      try {
+        const res = await fetch(API_VEHICLES, { credentials: "include" });
+        if (res.status === 401) {
+          window.location.href = "/login";
+          return;
+        }
+        if (!res.ok) throw new Error("تعذر جلب المركبات");
+
+        vehiclesCache = await res.json();
+        updateCards(vehiclesCache);
+        renderTable(vehiclesCache);
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="6">خطأ في تحميل البيانات: ${err.message}</td></tr>`;
+      }
+    }
+
+    function editVehicle(id) {
+      const target = vehiclesCache.find((v) => v.id === id);
+      if (target) openModal(target);
+    }
+
+    async function deleteVehicle(id) {
+      if (!confirm("هل أنت متأكد من حذف هذه المركبة؟")) return;
+
+      const res = await fetch(`${API_VEHICLES}/${id}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        alert(err.detail || "فشل حذف المركبة");
+        return;
+      }
+
+      await loadVehicles();
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const id = document.getElementById("vehicleId").value;
+      const payload = {
+        plate_number: document.getElementById("plateInput").value.trim(),
+        owner_name: document.getElementById("ownerInput").value.trim(),
+        vehicle_type: document.getElementById("typeInput").value,
+        color: document.getElementById("colorInput").value.trim(),
+        license_status: document.getElementById("statusInput").value,
+      };
+
+      const url = id ? `${API_VEHICLES}/${id}` : API_VEHICLES;
+      const method = id ? "PATCH" : "POST";
+
+      const res = await fetch(url, {
+        method,
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        alert(err.detail || "فشل حفظ بيانات المركبة");
+        return;
+      }
+
+      closeModal();
+      await loadVehicles();
+    });
+
+    searchInput.addEventListener("input", (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      const filtered = vehiclesCache.filter((v) =>
+        [v.plate_number, v.owner_name, v.vehicle_type, v.color]
+          .filter(Boolean)
+          .some((val) => String(val).toLowerCase().includes(q))
+      );
+      renderTable(filtered);
+    });
+
+    document.getElementById("openModalBtn").addEventListener("click", () => openModal());
+    document.getElementById("closeModal").addEventListener("click", closeModal);
+    document.addEventListener("DOMContentLoaded", loadVehicles);
+  </script>
 </body>
 
 </html>
