@@ -267,7 +267,22 @@
             .checkpoint-kpis { grid-template-columns: 1fr; }
             .toolbar input { min-width: 100%; }
         }
+        // تشغيل التحميل حتى لو كان DOMContentLoaded قد انتهى
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", loadInspectionPoints);
+} else {
+    loadInspectionPoints();
+}
     </style>
+    .main, .stats-page, .checkpoints-page, .table-card, .page-header {
+    position: relative;
+    z-index: 1;
+    pointer-events: auto;
+}
+.modal-backdrop:not(.is-open) {
+    display: none !important;
+    pointer-events: none !important;
+}
 </head>
 <body>
     <!-- ============ SIDEBAR ============ -->
