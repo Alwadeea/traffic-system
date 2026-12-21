@@ -2,34 +2,30 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>تحليلات البيانات</title>
 <link rel="stylesheet" href="/static/analysis.css">
 <link rel="stylesheet" href="/static/active.css">
 <script src="/static/active.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
 
-<!-- ===== SIDEBAR (محفوظ) ===== -->
- <!--هنا ملقيت زمن البلقي رنفسو فاضي يعدلها -->
+<!-- ===== SIDEBAR ===== -->
 <aside class="sidebar">
   <h2>إدارة المرور</h2>
   <ul>
-  <a href="posss.html"> <li>🏠 الرئيسية</li> </a>
-   <a href="violations.html"> <li>⚠️ المخالفات</li></a>
-  <a href="analysis.html">  <li class="active">📊 تحليلات البيانات</li></a>
-  <a href="inspection.html">  <li>📍 نقاط التفتيش</li></a>
-  <a href="login.html">  <li>🔐 خروج</li></a>
-
-
-
-
-            <li><a href="statistics.html"><i>📈</i><span>الإحصائيات</span></a></li>
-            <li><a href="map.html"><i>🗺️</i><span>الخرائط</span></a></li>
-            <li><a href="prediction.html"><i>⚡</i><span>التنبؤات</span></a></li>
-             <li><a href="stting.html"><i class="icon">🔧 </i><span> لإعدادت<span></a></li>
-            <li><a href="camera.html"><i>🎥</i><span>كاميرات المراقبة</span></a></li>
-            <li class="logout"><a href="login.html"><i>🔐</i><span>تسجيل الخروج</span></a></li>
-
+    <li><a href="/"><i>🏠</i><span>الرئيسية</span></a></li>
+    <li><a href="/dashboard"><i>📊</i><span>لوحة التحكم</span></a></li>
+    <li><a href="/violations"><i>⚠️</i><span>المخالفات</span></a></li>
+    <li class="active"><a href="/analysis"><i>📊</i><span>تحليلات البيانات</span></a></li>
+    <li><a href="/inspection"><i>📍</i><span>نقاط التفتيش</span></a></li>
+    <li><a href="/statistics"><i>📈</i><span>الإحصائيات</span></a></li>
+    <li><a href="/map"><i>🗺️</i><span>الخرائط</span></a></li>
+    <li><a href="/prediction"><i>⚡</i><span>التنبؤات</span></a></li>
+    <li><a href="/settings"><i>🔧</i><span>الإعدادات</span></a></li>
+    <li><a href="/cameras"><i>🎥</i><span>كاميرات المراقبة</span></a></li>
+    <li class="logout"><a href="/logout"><i>🔐</i><span>تسجيل الخروج</span></a></li>
   </ul>
 </aside>
 
@@ -43,19 +39,19 @@
     <p>قرارات مبنية على بيانات حقيقية</p>
   </div>
   <select id="timeRange">
-    <option>اليوم</option>
-    <option>آخر 7 أيام</option>
-    <option>آخر شهر</option>
-    <option>آخر سنة</option>
+    <option value="today">اليوم</option>
+    <option value="7d" selected>آخر 7 أيام</option>
+    <option value="30d">آخر شهر</option>
+    <option value="365d">آخر سنة</option>
   </select>
 </header>
 
 <!-- ===== KPI ===== -->
 <section class="kpi-grid">
-  <div class="kpi">🚗<span>12,450</span><small>إجمالي المركبات</small></div>
-  <div class="kpi danger">⚠️<span>2,540</span><small>مخالفات</small></div>
-  <div class="kpi">💰<span>3.2M</span><small>غرامات</small></div>
-  <div class="kpi success">📉<span>-18%</span><small>انخفاض الحوادث</small></div>
+  <div class="kpi">🚗<span id="kpiVehicles">0</span><small>إجمالي المركبات</small></div>
+  <div class="kpi danger">⚠️<span id="kpiViolations">0</span><small>مخالفات</small></div>
+  <div class="kpi">💰<span id="kpiFines">0</span><small>غرامات</small></div>
+  <div class="kpi success">📉<span id="kpiAlerts">0</span><small>تنبيهات حرجة</small></div>
 </section>
 
 <!-- ===== ANALYSIS ZONES ===== -->
@@ -70,10 +66,8 @@
   <!-- HOTSPOTS -->
   <div class="card">
     <h3>🗺️ النقاط الساخنة</h3>
-    <ul class="hotspots">
-      <li>📍 تقاطع الملك فهد <b>↑ 32%</b></li>
-      <li>📍 طريق المطار <b>↑ 21%</b></li>
-      <li>📍 الدائري الغربي <b>↑ 18%</b></li>
+    <ul class="hotspots" id="hotspotsList">
+      <li>جاري التحميل...</li>
     </ul>
   </div>
 
@@ -87,9 +81,9 @@
   <div class="card wide">
     <h3>🧠 تحليل السلوك</h3>
     <div class="behavior">
-      <div>⏱️ الذروة: <b>5 - 7 مساءً</b></div>
-      <div>🚘 أكثر مركبة: <b>سيدان</b></div>
-      <div>🧍‍♂️ فئة السائقين: <b>25 - 35</b></div>
+      <div>⏱️ الذروة: <b id="peakHour">5 - 7 مساءً</b></div>
+      <div>🚘 أكثر مركبة: <b id="topVehicleType">سيدان</b></div>
+      <div>🧍‍♂️ إجمالي المستخدمين: <b id="totalUsersKpi">0</b></div>
     </div>
   </div>
 
@@ -98,15 +92,116 @@
 <!-- ===== DECISION PANEL ===== -->
 <section class="decision">
   <h2>🤖 توصيات ذكية</h2>
-  <ul>
-    <li>✔️ زيادة الدوريات في طريق المطار</li>
-    <li>✔️ تركيب رادار إضافي في تقاطع الملك فهد</li>
-    <li>✔️ حملات توعوية وقت الذروة</li>
+  <ul id="recommendationsList">
+    <li>✔️ زيادة الدوريات في المواقع الأعلى مخالفات</li>
+    <li>✔️ مراجعة التنبيهات الحرجة بشكل دوري</li>
+    <li>✔️ متابعة تحصيل الغرامات غير المدفوعة</li>
   </ul>
 </section>
 
 </main>
 
-<script src="analysis.js"></script>
-</body>
-</html>
+<script>
+  let timelineChart = null;
+  let typesChart = null;
+
+  async function fetchJson(url) {
+    const res = await fetch(url, { credentials: "include" });
+    if (res.status === 401) {
+      window.location.href = "/login";
+      return null;
+    }
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  }
+
+  function renderHotspots(violations) {
+    const list = document.getElementById("hotspotsList");
+    if (!violations.length) {
+      list.innerHTML = "<li>لا توجد بيانات مواقع بعد</li>";
+      return;
+    }
+
+    const counts = {};
+    violations.forEach((v) => {
+      const loc = v.location || "غير محدد";
+      counts[loc] = (counts[loc] || 0) + 1;
+    });
+
+    const top = Object.entries(counts)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5);
+
+    list.innerHTML = top
+      .map(([loc, count]) => `<li>📍 ${loc} <b>${count}</b></li>`)
+      .join("");
+  }
+
+  function renderCharts(daily, violations) {
+    const timelineCtx = document.getElementById("timeline");
+    if (timelineChart) timelineChart.destroy();
+    if (timelineCtx && window.Chart && daily) {
+      timelineChart = new Chart(timelineCtx, {
+        type: "line",
+        data: {
+          labels: daily.labels || [],
+          datasets: [
+            { label: "المخالفات", data: daily.violations || [], borderWidth: 2 },
+            { label: "المركبات", data: daily.vehicles || [], borderWidth: 2 },
+          ],
+        },
+        options: { responsive: true },
+      });
+    }
+
+    const typeCounts = {};
+    violations.forEach((v) => {
+      const t = v.violation_type || "أخرى";
+      typeCounts[t] = (typeCounts[t] || 0) + 1;
+    });
+
+    const typesCtx = document.getElementById("types");
+    if (typesChart) typesChart.destroy();
+    if (typesCtx && window.Chart) {
+      typesChart = new Chart(typesCtx, {
+        type: "doughnut",
+        data: {
+          labels: Object.keys(typeCounts),
+          datasets: [{ data: Object.values(typeCounts) }],
+        },
+        options: { responsive: true },
+      });
+    }
+  }
+
+  async function loadAnalytics() {
+    try {
+      const [summary, daily, violations, vehicles] = await Promise.all([
+        fetchJson("/api/dashboard/summary"),
+        fetchJson("/api/dashboard/daily-stats"),
+        fetchJson("/api/violations"),
+        fetchJson("/api/vehicles"),
+      ]);
+
+      if (!summary) return;
+
+      const vList = Array.isArray(violations) ? violations : [];
+      const cList = Array.isArray(vehicles) ? vehicles : [];
+      const totalFines = vList.reduce((acc, v) => acc + (Number(v.amount) || 0), 0);
+
+      document.getElementById("kpiVehicles").textContent = cList.length;
+      document.getElementById("kpiViolations").textContent = vList.length;
+      document.getElementById("kpiFines").textContent = totalFines.toLocaleString("ar-SA");
+      document.getElementById("kpiAlerts").textContent = summary.critical_cases ?? 0;
+      document.getElementById("totalUsersKpi").textContent = summary.users_count ?? 0;
+
+      const typeFreq = {};
+      cList.forEach((c) => {
+        const t = c.vehicle_type || "سيارة";
+        typeFreq[t] = (typeFreq[t] || 0) + 1;
+      });
+      const topType = Object.entries(typeFreq).sort((a, b) => b[1] - a[1])[0]?.[0];
+      if (topType) document.getElementById("topVehicleType").textContent = topType;
+
+      renderHotspots(vList);
+      renderCharts(daily,
