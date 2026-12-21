@@ -2,22 +2,26 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>التنبؤات المستقبلية</title>
   <link rel="stylesheet" href="/static/prediction.css">
   <link rel="stylesheet" href="/static/active.css">
   <script src="/static/active.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
 
-<!-- SIDEBAR  -->
+<!-- SIDEBAR -->
 <aside class="sidebar">
   <h2>🚔 المرور الذكي</h2>
   <ul>
-    <li>الرئيسية</li>
-    <li>لوحة التحكم</li>
-    <li>المخالفات</li>
-    <li class="active">🔮 التنبؤات</li>
-    <li>التحليلات</li>
+    <li><a href="/">🏠 الرئيسية</a></li>
+    <li><a href="/dashboard">📊 لوحة التحكم</a></li>
+    <li><a href="/violations">⚠️ المخالفات</a></li>
+    <li class="active"><a href="/prediction">🔮 التنبؤات</a></li>
+    <li><a href="/analysis">📈 التحليلات</a></li>
+    <li><a href="/map">🗺️ الخرائط</a></li>
+    <li><a href="/logout">🔐 تسجيل الخروج</a></li>
   </ul>
 </aside>
 
@@ -27,7 +31,7 @@
 <!-- NAV -->
 <nav class="navbar">
   🚔 نظام المرور الذكي » 🔮 التنبؤات المستقبلية
-  <span class="date">📅 ١٥ فبراير ٢٠٢٤</span>
+  <span class="date" id="predDate">ديسمبر 2026</span>
 </nav>
 
 <!-- SETTINGS -->
@@ -36,35 +40,35 @@
 
   <div class="grid">
     <select id="timeRange">
-      <option>الأسبوع القادم</option>
-      <option>الشهر القادم</option>
-      <option>٣ أشهر</option>
+      <option value="7">الأسبوع القادم</option>
+      <option value="30">الشهر القادم</option>
+      <option value="90">٣ أشهر</option>
     </select>
 
     <select id="confidence">
-      <option>عالي (٨٥٪+)</option>
-      <option>متوسط</option>
+      <option value="0.87">عالي (٨٥٪+)</option>
+      <option value="0.78">متوسط</option>
     </select>
 
     <select id="dataScope">
-      <option>آخر ٩٠ يوم</option>
-      <option>آخر ٦ أشهر</option>
+      <option value="90">آخر ٩٠ يوم</option>
+      <option value="180">آخر ٦ أشهر</option>
     </select>
 
-    <select>
-      <option>الذكاء الاصطناعي المتقدم</option>
-      <option>النموذج الإحصائي</option>
+    <select id="modelType">
+      <option value="ai">الذكاء الاصطناعي المتقدم</option>
+      <option value="stat">النموذج الإحصائي</option>
     </select>
   </div>
 
-  <button id="updateBtn">🌀 تحديث التنبؤات</button>
+  <button type="button" id="updateBtn">🌀 تحديث التنبؤات</button>
 </div>
 
 <!-- SUMMARY -->
 <div class="summary">
-  <div class="box">🔢 الإجمالي المتوقع<br><b id="total">1200</b></div>
-  <div class="box">📈 الذروة<br><b id="peak">145</b></div>
-  <div class="box">⬆️ الزيادة<br><b id="growth">12%</b></div>
+  <div class="box">🔢 الإجمالي المتوقع<br><b id="total">0</b></div>
+  <div class="box">📈 الذروة<br><b id="peak">0</b></div>
+  <div class="box">⬆️ الزيادة<br><b id="growth">0%</b></div>
   <div class="box">🎯 دقة النموذج<br><b id="accuracy">87%</b></div>
 </div>
 
@@ -72,70 +76,197 @@
 <div class="card">
   <h3>📈 التنبؤ الأسبوعي</h3>
   <canvas id="forecast" width="600" height="250"></canvas>
-  <p class="hint">🧠 مرر الماوس لرؤية السيناريوهات البديلة</p>
+  <p class="hint">🧠 يتغير المنحنى حسب السيناريو والمدة المختارة</p>
 </div>
 
 <div class="card scenario">
   <h3>🧭 سيناريوهات محتملة</h3>
   <div class="scenario-buttons">
-    <button data-mode="optimistic">🟢 متفائل</button>
-    <button data-mode="normal" class="active">🔵 طبيعي</button>
-    <button data-mode="worst">🔴 متشائم</button>
+    <button type="button" data-mode="optimistic">🟢 متفائل</button>
+    <button type="button" data-mode="normal" class="active">🔵 طبيعي</button>
+    <button type="button" data-mode="worst">🔴 متشائم</button>
   </div>
 </div>
+
 <!-- HOT ZONES -->
 <div class="card">
   <h3>🗺️ مناطق الخطورة المتوقعة</h3>
 
   <table>
-    <tr><th>المنطقة</th><th>الخطورة</th><th>المخالفات</th><th>إجراء</th></tr>
-    <tr><td>طريق الملك فهد</td><td>🔴 عالي</td><td>150</td><td>زيادة الدوريات</td></tr>
-    <tr><td>النخيل</td><td>🟡 متوسط</td><td>90</td><td>حملة توعية</td></tr>
-    <tr><td>التحلية</td><td>🟢 منخفض</td><td>45</td><td>مراقبة</td></tr>
+    <thead>
+      <tr><th>المنطقة</th><th>الخطورة</th><th>المخالفات</th><th>إجراء</th></tr>
+    </thead>
+    <tbody id="hotZonesBody">
+      <tr><td colspan="4">جاري تحميل البيانات...</td></tr>
+    </tbody>
   </table>
 
-  <a href="map.html"><button>🗺️ خريطة تفاعلية</button><a>
+  <a href="/map"><button type="button">🗺️ خريطة تفاعلية</button></a>
 </div>
-<!-- <confidance level-->
+
+<!-- CONFIDENCE LEVEL -->
 <div class="box confidence">
   🔒 مستوى الثقة
   <div class="meter">
-    <span id="confidenceFill"></span>
+    <span id="confidenceFill" style="width: 87%"></span>
   </div>
   <b id="confidenceValue">87%</b>
 </div>
+
 <!-- INSIGHTS -->
 <div class="card insights">
   <h3>💡 توصيات ذكية</h3>
-<!--ai <box-->
-<div class="card ai-box">
-  <h3>🤖 تفسير التنبؤ</h3>
-  <p id="aiText">
-    الزيادة المتوقعة ناتجة عن ارتفاع الكثافة المرورية
-    صباح الثلاثاء مع انخفاض الالتزام بالسرعة.
-  </p>
-</div>
+
+  <div class="card ai-box">
+    <h3>🤖 تفسير التنبؤ</h3>
+    <p id="aiText">جاري تحليل البيانات الفعلية من قاعدة البيانات...</p>
+  </div>
 
   <div class="tip high">
-    زيادة الدوريات صباح الثلاثاء  
+    زيادة الدوريات في المناطق الأعلى كثافة
     <span>⭐ أولوية عالية</span>
   </div>
 
   <div class="tip mid">
-    حملة توعية في النخيل  
+    حملات توعية في نقاط التفتيش المزدحمة
     <span>⭐⭐⭐⭐</span>
   </div>
 
   <div class="tip low">
-    مراقبة ذكية في التحلية  
+    مراقبة مستمرة عبر الكاميرات النشطة
     <span>⭐⭐⭐</span>
   </div>
 
-  <button>✅ اعتماد التوصيات</button>
+  <button type="button" id="approveTipsBtn">✅ اعتماد التوصيات</button>
 </div>
 
 </section>
 
-<script src="prediction.js"></script>
+<script>
+  const scenarioMultipliers = {
+    optimistic: 0.85,
+    normal: 1.0,
+    worst: 1.25,
+  };
+
+  let currentMode = "normal";
+  let baseSeries = [];
+  let baseLabels = [];
+  let forecastChart = null;
+
+  async function fetchAuthJson(url) {
+    const res = await fetch(url, { credentials: "include" });
+    if (res.status === 401) {
+      window.location.href = "/login";
+      return null;
+    }
+    if (!res.ok) return null;
+    return res.json();
+  }
+
+  function renderForecast() {
+    const mult = scenarioMultipliers[currentMode] ?? 1.0;
+    const daysFactor = Number(document.getElementById("timeRange").value || 7) / 7;
+    const conf = Number(document.getElementById("confidence").value || 0.87);
+
+    const series = baseSeries.map((v) => Math.round(v * mult * daysFactor));
+    const total = series.reduce((a, b) => a + b, 0);
+    const peak = series.length ? Math.max(...series) : 0;
+    const growthPct = Math.round((mult * daysFactor - 1) * 100);
+    const accPct = Math.round(conf * 100);
+
+    document.getElementById("total").textContent = total.toLocaleString("ar-SA");
+    document.getElementById("peak").textContent = peak.toLocaleString("ar-SA");
+    document.getElementById("growth").textContent = `${growthPct >= 0 ? "+" : ""}${growthPct}%`;
+    document.getElementById("accuracy").textContent = `${accPct}%`;
+    document.getElementById("confidenceValue").textContent = `${accPct}%`;
+    document.getElementById("confidenceFill").style.width = `${accPct}%`;
+
+    document.getElementById("aiText").textContent =
+      `سيناريو (${currentMode}) يعتمد على بيانات قاعدة البيانات الحالية مع دقة تقديرية ${accPct}%.`;
+
+    const ctx = document.getElementById("forecast");
+    if (forecastChart) forecastChart.destroy();
+    if (ctx && window.Chart) {
+      forecastChart = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: baseLabels,
+          datasets: [{
+            label: "المخالفات المتوقعة",
+            data: series,
+            borderWidth: 2,
+            tension: 0.35,
+          }],
+        },
+        options: { responsive: true },
+      });
+    }
+  }
+
+  function renderHotZones(violations, points) {
+    const tbody = document.getElementById("hotZonesBody");
+    const counts = {};
+
+    (Array.isArray(points) ? points : []).forEach((p) => {
+      const key = p.location || p.name || "نقطة تفتيش";
+      counts[key] = counts[key] || { count: 0, level: p.traffic_level || "متوسط" };
+    });
+
+    (Array.isArray(violations) ? violations : []).forEach((v) => {
+      const key = v.location || "غير محدد";
+      counts[key] = counts[key] || { count: 0, level: "متوسط" };
+      counts[key].count += 1;
+    });
+
+    const entries = Object.entries(counts)
+      .sort((a, b) => b[1].count - a[1].count)
+      .slice(0, 5);
+
+    if (!entries.length) {
+      tbody.innerHTML = `<tr><td colspan="4">لا توجد بيانات مناطق كافية</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = entries.map(([loc, info]) => {
+      const isHigh = info.count >= 5 || String(info.level).includes("مرتفع");
+      const badge = isHigh ? "🔴 عالي" : (info.count >= 2 ? "🟡 متوسط" : "🟢 منخفض");
+      const action = isHigh ? "زيادة الدوريات" : "مراقبة ذكية";
+      return `<tr><td>${loc}</td><td>${badge}</td><td>${info.count}</td><td>${action}</td></tr>`;
+    }).join("");
+  }
+
+  async function loadPredictionData() {
+    const [daily, violations, points] = await Promise.all([
+      fetchAuthJson("/api/dashboard/daily-stats"),
+      fetchAuthJson("/api/violations"),
+      fetchAuthJson("/api/inspection-points"),
+    ]);
+
+    baseLabels = daily?.labels?.length ? daily.labels : ["السبت", "الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"];
+    baseSeries = daily?.violations?.length ? daily.violations : [12, 18, 15, 24, 20, 22, 14];
+
+    renderHotZones(violations || [], points || []);
+    renderForecast();
+  }
+
+  document.querySelectorAll(".scenario-buttons button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".scenario-buttons button").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentMode = btn.dataset.mode || "normal";
+      renderForecast();
+    });
+  });
+
+  document.getElementById("updateBtn").addEventListener("click", loadPredictionData);
+  document.getElementById("timeRange").addEventListener("change", renderForecast);
+  document.getElementById("confidence").addEventListener("change", renderForecast);
+  document.getElementById("approveTipsBtn").addEventListener("click", () => {
+    alert("تم اعتماد التوصيات الحالية للجلسة.");
+  });
+
+  document.addEventListener("DOMContentLoaded", loadPredictionData);
+</script>
 </body>
 </html>
