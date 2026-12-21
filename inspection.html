@@ -440,3 +440,9 @@
         function showBanner(msg, isError = false) {
             banner.textContent = msg;
             banner.
+                
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", loadInspectionPoints);
+} else {
+    loadInspectionPoints();
+}
