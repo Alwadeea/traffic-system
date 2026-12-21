@@ -1,10 +1,9 @@
-from fastapi import APIRouter, Depends, HTTPException, status, Form, UploadFile, File
-from fastapi.responses import JSONResponse
+from fastapi import APIRouter, Depends, HTTPException, Response, status, Form
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 from typing import List, Optional
 from datetime import datetime, timedelta
 import random
-import string
 
 from app import crud, schemas, auth
 from app.database import get_db
@@ -14,8 +13,10 @@ router = APIRouter()
 # ============ Authentication Routes ============
 @router.post("/auth/login")
 async def login(
+    response: Response,
     username: str = Form(...),
     password: str = Form(...),
+    role: Optional[str] = Form(default=None),
     db: Session = Depends(get_db)
 ):
     user = crud.authenticate_user(db, username, password)
@@ -24,18 +25,36 @@ async def login(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="اسم المستخدم أو كلمة المرور غير صحيحة",
         )
-    
+
+    if role and (user.role or "").lower() != role.strip().lower():
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="الصلاحية المختارة لا تطابق حساب المستخدم",
+        )
+
     # تحديث وقت آخر تسجيل دخول
     crud.update_user_last_login(db, user.id)
-    
+
     access_token_expires = timedelta(minutes=auth.ACCESS_TOKEN_EXPIRE_MINUTES)
     access_token = auth.create_access_token(
         data={"sub": user.user_name}, expires_delta=access_token_expires
     )
-    
+
+    response.set_cookie(
+        key="access_token",
+        value=access_token,
+        httponly=True,
+        secure=True,
+        samesite="lax",
+        path="/",
+        max_age=auth.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+    )
+
     return {
         "access_token": access_token,
         "token_type": "bearer",
+        "role": user.role,
+        "username": user.user_name,
         "user": {
             "id": user.id,
             "user_name": user.user_name,
@@ -492,17 +511,8 @@ def save_settings(
 @router.get("/health")
 def health_check(db: Session = Depends(get_db)):
     try:
-        db.execute("SELECT 1")
+        db.execute(text("SELECT 1"))
         return {
             "status": "healthy",
             "database": "connected",
-            "version": "1.0.0",
-            "timestamp": datetime.now().isoformat()
-        }
-    except Exception as e:
-        return {
-            "status": "unhealthy",
-            "database": "disconnected",
-            "error": str(e),
-            "timestamp": datetime.now().isoformat()
-        }
+            "version": "1.0.
