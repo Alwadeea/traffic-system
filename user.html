@@ -6,6 +6,15 @@
     <link rel="stylesheet" href="/static/user.css">
     <link rel="stylesheet" href="/static/active.css">
     <script src="/static/active.js"></script>
+    <style>
+        .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 12px; flex-wrap: wrap; }
+        .btn-primary { padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer; background: #1d4ed8; color: #fff; }
+        .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); align-items: center; justify-content: center; z-index: 999; }
+        .modal-box { background: #fff; padding: 20px; border-radius: 10px; width: 100%; max-width: 440px; }
+        .form-row { margin-bottom: 12px; display: flex; flex-direction: column; gap: 4px; }
+        .form-row input, .form-row select { padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; }
+        .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+    </style>
 </head>
 <body>
 
@@ -13,11 +22,11 @@
 <aside class="sidebar">
     <h2>🚔 المرور الذكي</h2>
     <ul>
-       <a href="posss.html"> <li>🏠 الرئيسية</li><a>
-       <a href="user.html">  <li class="active">👥 المستخدمين</li><a>
-       <a href="violations.html">  <li>⚠️ المخالفات</li><a>
-       <a href="analysis.html">  <li>📊 التحليلات</li><a>
-       <a href="stting.html">  <li>⚙️ الإعدادات</li><a>
+        <a href="/"><li>🏠 الرئيسية</li></a>
+        <a href="/users"><li class="active">👥 المستخدمين</li></a>
+        <a href="/violations"><li>⚠️ المخالفات</li></a>
+        <a href="/analysis"><li>📊 التحليلات</li></a>
+        <a href="/settings"><li>⚙️ الإعدادات</li></a>
     </ul>
 </aside>
 
@@ -32,6 +41,10 @@
 
     <!-- CONTENT -->
     <section class="content">
+        <div class="toolbar">
+            <input type="text" id="userSearch" placeholder="🔍 ابحث بالاسم أو اسم المستخدم أو البريد...">
+            <button type="button" class="btn-primary" id="openAddUserBtn">+ إضافة مستخدم</button>
+        </div>
 
         <!-- USERS TABLE -->
         <table>
@@ -45,33 +58,221 @@
                 </tr>
             </thead>
             <tbody id="usersTable">
-                <tr data-role="Supervisor">
-                    <td>أحمد علي</td>
-                    <td>مشرف</td>
-                    <td class="active">نشط</td>
-                    <td>قبل 5 دقائق</td>
-                    <td>
-                        <button class="edit">✏️</button>
-                        <button class="lock">🔒</button>
-                        <button class="delete">🗑️</button>
-                    </td>
-                </tr>
-                <tr data-role="Operator">
-                    <td>محمد حسن</td>
-                    <td>موظف</td>
-                    <td class="locked">موقوف</td>
-                    <td>أمس</td>
-                    <td>
-                        <button class="edit">✏️</button>
-                        <button class="unlock">🔓</button>
-                    </td>
-                </tr>
+                <tr><td colspan="5">جاري تحميل المستخدمين...</td></tr>
             </tbody>
         </table>
-
     </section>
 </div>
 
-<script src="user.js"></script>
+<!-- ADD / EDIT USER MODAL -->
+<div class="modal-backdrop" id="userModal">
+    <div class="modal-box">
+        <h3 id="userModalTitle">➕ إضافة مستخدم</h3>
+        <form id="userForm">
+            <input type="hidden" id="editUserId">
+
+            <div class="form-row">
+                <label for="fullNameInput">الاسم الكامل</label>
+                <input type="text" id="fullNameInput" required>
+            </div>
+            <div class="form-row">
+                <label for="userNameInput">اسم المستخدم</label>
+                <input type="text" id="userNameInput" required>
+            </div>
+            <div class="form-row">
+                <label for="emailInput">البريد الإلكتروني</label>
+                <input type="email" id="emailInput" required>
+            </div>
+            <div class="form-row">
+                <label for="phoneInput">الجوال</label>
+                <input type="text" id="phoneInput">
+            </div>
+            <div class="form-row">
+                <label for="orgInput">الجهة</label>
+                <input type="text" id="orgInput">
+            </div>
+            <div class="form-row">
+                <label for="roleInput">الدور</label>
+                <select id="roleInput">
+                    <option value="operator">موظف (operator)</option>
+                    <option value="supervisor">مشرف (supervisor)</option>
+                    <option value="admin">مدير (admin)</option>
+                </select>
+            </div>
+            <div class="form-row" id="passwordRow">
+                <label for="passwordInput">كلمة المرور</label>
+                <input type="password" id="passwordInput">
+            </div>
+
+            <div class="modal-actions">
+                <button type="submit" class="btn-primary">حفظ</button>
+                <button type="button" id="closeUserModalBtn">إلغاء</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const API_USERS = "/api/users";
+    let usersCache = [];
+
+    const tbody = document.getElementById("usersTable");
+    const modal = document.getElementById("userModal");
+    const form = document.getElementById("userForm");
+    const searchInput = document.getElementById("userSearch");
+
+    const roleLabels = {
+        admin: "مدير",
+        supervisor: "مشرف",
+        operator: "موظف",
+    };
+
+    function openUserModal(user = null) {
+        form.reset();
+        document.getElementById("editUserId").value = user ? user.id : "";
+        document.getElementById("userModalTitle").textContent = user ? "✏️ تعديل مستخدم" : "➕ إضافة مستخدم";
+
+        document.getElementById("fullNameInput").value = user?.full_name || "";
+        document.getElementById("userNameInput").value = user?.user_name || "";
+        document.getElementById("emailInput").value = user?.email || "";
+        document.getElementById("phoneInput").value = user?.phone || "";
+        document.getElementById("orgInput").value = user?.organization || "";
+        document.getElementById("roleInput").value = user?.role || "operator";
+
+        const passInput = document.getElementById("passwordInput");
+        passInput.required = !user;
+        document.getElementById("passwordRow").style.display = user ? "none" : "flex";
+
+        modal.style.display = "flex";
+    }
+
+    function closeUserModal() {
+        modal.style.display = "none";
+    }
+
+    function renderUsers(rows) {
+        if (!rows.length) {
+            tbody.innerHTML = `<tr><td colspan="5">لا يوجد مستخدمون</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = rows.map((u) => {
+            const active = Boolean(u.is_active);
+            const roleText = roleLabels[u.role] || u.role || "-";
+            return `
+                <tr data-role="${u.role || ""}">
+                    <td>${u.full_name || u.user_name || "-"}</td>
+                    <td>${roleText}</td>
+                    <td class="${active ? "active" : "locked"}">${active ? "نشط" : "موقوف"}</td>
+                    <td>${u.last_login ? new Date(u.last_login).toLocaleString("ar-SA") : "—"}</td>
+                    <td>
+                        <button type="button" class="edit" title="تعديل" onclick="editUser(${u.id})">✏️</button>
+                        <button type="button" class="${active ? "lock" : "unlock"}" title="${active ? "إيقاف" : "تفعيل"}" onclick="toggleUserStatus(${u.id}, ${!active})">
+                            ${active ? "🔒" : "🔓"}
+                        </button>
+                        <button type="button" class="delete" title="حذف" onclick="deleteUser(${u.id})">🗑️</button>
+                    </td>
+                </tr>
+            `;
+        }).join("");
+    }
+
+    async function loadUsers() {
+        const res = await fetch(API_USERS, { credentials: "include" });
+        if (res.status === 401) {
+            window.location.href = "/login";
+            return;
+        }
+        if (!res.ok) {
+            tbody.innerHTML = `<tr><td colspan="5">تعذر تحميل المستخدمين</td></tr>`;
+            return;
+        }
+        usersCache = await res.json();
+        renderUsers(usersCache);
+    }
+
+    function editUser(id) {
+        const target = usersCache.find((u) => u.id === id);
+        if (target) openUserModal(target);
+    }
+
+    async function toggleUserStatus(id, nextActive) {
+        const res = await fetch(`${API_USERS}/${id}`, {
+            method: "PATCH",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ is_active: nextActive }),
+        });
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            alert(err.detail || "تعذر تحديث الحالة");
+            return;
+        }
+        await loadUsers();
+    }
+
+    async function deleteUser(id) {
+        if (!confirm("هل أنت متأكد من حذف هذا المستخدم؟")) return;
+        const res = await fetch(`${API_USERS}/${id}`, {
+            method: "DELETE",
+            credentials: "include",
+        });
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            alert(err.detail || "تعذر حذف المستخدم");
+            return;
+        }
+        await loadUsers();
+    }
+
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const id = document.getElementById("editUserId").value;
+
+        const payload = {
+            full_name: document.getElementById("fullNameInput").value.trim(),
+            user_name: document.getElementById("userNameInput").value.trim(),
+            email: document.getElementById("emailInput").value.trim(),
+            phone: document.getElementById("phoneInput").value.trim() || null,
+            organization: document.getElementById("orgInput").value.trim() || null,
+            role: document.getElementById("roleInput").value,
+        };
+
+        if (!id) {
+            payload.password = document.getElementById("passwordInput").value;
+            payload.is_active = true;
+        }
+
+        const res = await fetch(id ? `${API_USERS}/${id}` : API_USERS, {
+            method: id ? "PATCH" : "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+        });
+
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            alert(err.detail || "فشل حفظ بيانات المستخدم");
+            return;
+        }
+
+        closeUserModal();
+        await loadUsers();
+    });
+
+    searchInput.addEventListener("input", (e) => {
+        const q = e.target.value.trim().toLowerCase();
+        const filtered = usersCache.filter((u) =>
+            [u.full_name, u.user_name, u.email, u.role]
+                .filter(Boolean)
+                .some((v) => String(v).toLowerCase().includes(q))
+        );
+        renderUsers(filtered);
+    });
+
+    document.getElementById("openAddUserBtn").addEventListener("click", () => openUserModal());
+    document.getElementById("closeUserModalBtn").addEventListener("click", closeUserModal);
+    document.addEventListener("DOMContentLoaded", loadUsers);
+</script>
 </body>
 </html>
