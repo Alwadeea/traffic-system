@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>نقاط التفتيش | نظام المرور الذكي</title>
-    <script src="/static/active.js"></script>
     <style>
         :root {
             --bg-page: #f1f5f9;
@@ -78,6 +77,9 @@
         .menu li.icon-aut { margin-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 10px; }
 
         .main {
+            position: relative;
+            z-index: 1;
+            pointer-events: auto;
             margin-right: 250px;
             width: calc(100% - 250px);
             min-height: 100vh;
@@ -103,16 +105,18 @@
         .notify { font-style: normal; font-size: 18px; }
 
         .stats-page,
-        .checkpoints-page {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
+        .checkpoints-page,
+        .table-card,
+        .page-header {
+            position: relative;
+            z-index: 1;
+            pointer-events: auto;
             opacity: 1;
             visibility: visible;
             transform: none;
         }
 
-        .checkpoints-page { padding: 24px; }
+        .checkpoints-page { padding: 24px; display: flex; flex-direction: column; gap: 20px; }
 
         .page-header {
             display: flex;
@@ -131,7 +135,6 @@
             color: #fff;
             font-weight: 600;
             cursor: pointer;
-            transition: background 0.15s ease;
         }
         .btn-add:hover { background: var(--primary-hover); }
         .btn-add:disabled { opacity: 0.6; cursor: not-allowed; }
@@ -231,6 +234,15 @@
             z-index: 1000;
             padding: 16px;
         }
+        .modal-backdrop.is-open {
+            display: flex;
+            pointer-events: auto;
+        }
+        .modal-backdrop:not(.is-open) {
+            display: none !important;
+            pointer-events: none !important;
+        }
+
         .modal-box {
             background: var(--bg-surface);
             padding: 24px;
@@ -255,22 +267,14 @@
         }
 
         @media (max-width: 900px) {
-            .sidebar {
-                position: static;
-                width: 100%;
-                height: auto;
-            }
-            .main {
-                margin-right: 0;
-                width: 100%;
-            }
+            .sidebar { position: static; width: 100%; height: auto; }
+            .main { margin-right: 0; width: 100%; }
             .checkpoint-kpis { grid-template-columns: 1fr; }
             .toolbar input { min-width: 100%; }
         }
     </style>
 </head>
 <body>
-    <!-- ============ SIDEBAR ============ -->
     <aside class="sidebar">
         <div class="logo">
             <img src="/static/images.png" alt="شعار" class="logo-img">
@@ -296,9 +300,7 @@
         </ul>
     </aside>
 
-    <!-- ============ MAIN CONTENT ============ -->
     <section class="main">
-        <!-- NAVBAR -->
         <nav class="navbar">
             <div class="left-nav">
                 <span class="title">نظام المرور الذكي</span>
@@ -311,7 +313,6 @@
 
         <section class="stats-page">
             <section class="checkpoints-page">
-                <!-- Header -->
                 <div class="page-header">
                     <h2>🚧 إدارة نقاط التفتيش الذكية</h2>
                     <button type="button" class="btn-add" id="openInspectionModalBtn">+ إضافة نقطة تفتيش</button>
@@ -319,7 +320,6 @@
 
                 <div id="inspectionBanner" class="banner" role="status" aria-live="polite"></div>
 
-                <!-- Live KPIs -->
                 <div class="checkpoint-kpis">
                     <div class="kpi">
                         <h4>نقاط نشطة</h4>
@@ -339,7 +339,6 @@
                     </div>
                 </div>
 
-                <!-- Checkpoints Table -->
                 <div class="table-card">
                     <div class="toolbar">
                         <h3>📋 قائمة نقاط التفتيش</h3>
@@ -375,7 +374,6 @@
         </section>
     </section>
 
-    <!-- Add Inspection Point Modal -->
     <div class="modal-backdrop" id="inspectionModal" role="dialog" aria-modal="true" aria-labelledby="inspectionModalTitle">
         <div class="modal-box">
             <h3 id="inspectionModalTitle">➕ إضافة نقطة تفتيش</h3>
@@ -439,10 +437,140 @@
 
         function showBanner(msg, isError = false) {
             banner.textContent = msg;
-            banner.
-                
-if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", loadInspectionPoints);
-} else {
-    loadInspectionPoints();
-}
+            banner.className = `banner ${isError ? "err" : "ok"}`;
+        }
+
+        function updateKpis(items) {
+            document.getElementById("kpiTotalPoints").textContent = items.length;
+            document.getElementById("kpiActivePoints").textContent = items.filter((p) => p.status === "نشط").length;
+            document.getElementById("kpiBusyPoints").textContent = items.filter((p) => p.status === "مزدحم").length;
+            document.getElementById("kpiClosedPoints").textContent = items.filter((p) => p.status === "مغلق").length;
+        }
+
+        function renderPoints(items) {
+            if (!items.length) {
+                tbody.innerHTML = `<tr><td colspan="6">لا توجد نقاط تفتيش مطابقة</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = items.map((p, idx) => {
+                const statusClass = p.status === "مغلق" ? "danger" : (p.status === "مزدحم" ? "busy" : "active");
+                return `
+                    <tr>
+                        <td>${idx + 1}</td>
+                        <td>${escapeHtml(p.name || "-")}</td>
+                        <td>${escapeHtml(p.location || "-")}</td>
+                        <td><span class="badge ${statusClass}">${escapeHtml(p.status || "-")}</span></td>
+                        <td>${escapeHtml(p.traffic_level || "-")}</td>
+                        <td>${escapeHtml(p.officer_in_charge || "-")}</td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function applyFilters() {
+            const q = searchInput.value.trim().toLowerCase();
+            const selectedStatus = statusFilter.value;
+
+            const filtered = pointsCache.filter((p) => {
+                const matchesStatus = !selectedStatus || p.status === selectedStatus;
+                const matchesQuery = !q || [p.name, p.location, p.status, p.traffic_level, p.officer_in_charge]
+                    .filter(Boolean)
+                    .some((v) => String(v).toLowerCase().includes(q));
+                return matchesStatus && matchesQuery;
+            });
+
+            renderPoints(filtered);
+        }
+
+        async function loadInspectionPoints() {
+            try {
+                const res = await fetch(API_INSPECTIONS, { credentials: "include" });
+                if (res.status === 401) {
+                    window.location.href = "/login";
+                    return;
+                }
+                const data = await res.json().catch(() => null);
+                if (!res.ok) {
+                    showBanner(data?.detail || "تعذر تحميل نقاط التفتيش", true);
+                    tbody.innerHTML = `<tr><td colspan="6">تعذر تحميل نقاط التفتيش</td></tr>`;
+                    return;
+                }
+                pointsCache = Array.isArray(data) ? data : (data?.items || []);
+                updateKpis(pointsCache);
+                applyFilters();
+            } catch (err) {
+                showBanner(`خطأ في الاتصال: ${err.message}`, true);
+                tbody.innerHTML = `<tr><td colspan="6">تعذر الاتصال بالخادم</td></tr>`;
+            }
+        }
+
+        function openModal() {
+            modal.classList.add("is-open");
+            document.getElementById("pointName").focus();
+        }
+
+        function closeModal() {
+            modal.classList.remove("is-open");
+        }
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const payload = {
+                name: document.getElementById("pointName").value.trim(),
+                location: document.getElementById("pointLocation").value.trim(),
+                status: document.getElementById("pointStatus").value,
+                traffic_level: document.getElementById("pointTraffic").value,
+                officer_in_charge: document.getElementById("pointOfficer").value.trim() || null,
+            };
+
+            saveBtn.disabled = true;
+            try {
+                const res = await fetch(API_INSPECTIONS, {
+                    method: "POST",
+                    credentials: "include",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload),
+                });
+
+                if (res.status === 401) {
+                    window.location.href = "/login";
+                    return;
+                }
+                const err = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    showBanner(err.detail || "تعذر إضافة نقطة التفتيش", true);
+                    return;
+                }
+
+                form.reset();
+                closeModal();
+                showBanner("تمت إضافة نقطة التفتيش بنجاح.");
+                await loadInspectionPoints();
+            } catch (err) {
+                showBanner(`تعذر حفظ البيانات: ${err.message}`, true);
+            } finally {
+                saveBtn.disabled = false;
+            }
+        });
+
+        searchInput.addEventListener("input", applyFilters);
+        statusFilter.addEventListener("change", applyFilters);
+        document.getElementById("openInspectionModalBtn").addEventListener("click", openModal);
+        document.getElementById("closeInspectionModalBtn").addEventListener("click", closeModal);
+        modal.addEventListener("click", (e) => {
+            if (e.target === modal) closeModal();
+        });
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && modal.classList.contains("is-open")) closeModal();
+        });
+
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", loadInspectionPoints);
+        } else {
+            loadInspectionPoints();
+        }
+    </script>
+    <script src="/static/active.js" defer></script>
+</body>
+</html>
