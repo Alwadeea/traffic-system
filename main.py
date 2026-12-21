@@ -283,6 +283,7 @@ HTML_REDIRECTS = {
     "/index.html": "/dashboard",
     "/camera.html": "/cameras",
     "/cars.html": "/vehicles",
+    "/car.html": "/vehicles",
     "/add-vehicle.html": "/add-vehicle",
     "/violations.html": "/violations",
     "/analysis.html": "/analysis",
