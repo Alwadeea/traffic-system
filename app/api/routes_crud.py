@@ -81,6 +81,28 @@ class SettingUpsert(BaseModel):
     category: Optional[str] = "general"
     description: Optional[str] = None
 
+class VehicleUpdate(BaseModel):
+    plate_number: Optional[str] = None
+    vehicle_type: Optional[str] = None
+    owner_name: Optional[str] = None
+    color: Optional[str] = None
+    license_status: Optional[str] = None
+
+@router.patch("/vehicles/{vehicle_id}")
+def update_vehicle(
+    vehicle_id: int,
+    payload: VehicleUpdate,
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user),
+):
+    obj = db.query(models.Vehicle).filter(models.Vehicle.id == vehicle_id).first()
+    if not obj:
+        raise HTTPException(status_code=404, detail="المركبة غير موجودة")
+    for k, v in payload.model_dump(exclude_unset=True).items():
+        setattr(obj, k, v)
+    db.commit()
+    db.refresh(obj)
+    return {"id": obj.id, "plate_number": obj.plate_number}
 
 # ---------- Dashboard Stats ----------
 @router.get("/dashboard/summary")
