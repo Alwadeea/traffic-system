@@ -4,36 +4,41 @@
     <meta charset="UTF-8">
     <title>تسجيل مركبة جديدة</title>
     <link rel="stylesheet" href="/static/add-vehicle.css">
-        <link rel="stylesheet" href="/static/active.css">
-      <script src="/static/active.js"></script>
+    <link rel="stylesheet" href="/static/active.css">
+    <script src="/static/active.js"></script>
+    <style>
+        .feedback { margin-top: 12px; padding: 10px 14px; border-radius: 6px; display: none; font-size: 14px; }
+        .feedback.ok { display: block; background: #dcfce7; color: #166534; }
+        .feedback.err { display: block; background: #fee2e2; color: #991b1b; }
+    </style>
 </head>
 <body>
 
-    <!-- SIDEBAR  -->
+    <!-- SIDEBAR -->
     <aside class="sidebar">
         <div class="logo">
-            <img src="images.png" class="logo-img">
+            <img src="/static/images.png" class="logo-img" alt="إدارة المرور">
             <span class="logo-text">إدارة المرور</span>
         </div>
 
         <ul class="menu">
-            <li><a href="posss.html"><i>🏠</i><span>الرئيسية</span></a></li>
-            <li><a href="index.html"><i>📊</i><span>لوحة التحكم</span></a></li>
-            <li><a href="cars.html"><i>🚗</i><span>المركبات</span></a></li>
-            <li><a href="add.vehicle.html"><i>📄</i><span>تسجيل مركبة جديدة</span></a></li>
-            <li><a href="violations.html"><i>⚠️</i><span>المخالفات</span></a></li>
-            <li><a href="analysis.html"><i>📊</i><span>تحليلات البيانات</span></a></li>
-            <li><a href="user.html"><i>🧍‍♂️</i><span>المستخدمين</span></a></li>
-            <li><a href="fills.html"><i>📁</i><span>إدارة الملفات</span></a></li>
-            <li><a href="inspection.html"><i>📍</i><span>نقاط التفتيش</span></a></li>
+            <li><a href="/"><i>🏠</i><span>الرئيسية</span></a></li>
+            <li><a href="/dashboard"><i>📊</i><span>لوحة التحكم</span></a></li>
+            <li><a href="/vehicles"><i>🚗</i><span>المركبات</span></a></li>
+            <li><a href="/add-vehicle" class="active"><i>📄</i><span>تسجيل مركبة جديدة</span></a></li>
+            <li><a href="/violations"><i>⚠️</i><span>المخالفات</span></a></li>
+            <li><a href="/analysis"><i>📊</i><span>تحليلات البيانات</span></a></li>
+            <li><a href="/users"><i>🧍‍♂️</i><span>المستخدمين</span></a></li>
+            <li><a href="/files"><i>📁</i><span>إدارة الملفات</span></a></li>
+            <li><a href="/inspection"><i>📍</i><span>نقاط التفتيش</span></a></li>
 
             <!-- الصفحات الجديدة -->
-            <li><a href="statistics.html"><i>📈</i><span>الإحصائيات</span></a></li>
-            <li><a href="map.html"><i>🗺️</i><span>الخرائط</span></a></li>
-            <li><a href="prediction.html"><i>⚡</i><span>التنبؤات</span></a></li>
-             <li><a href="stting.html"><i class="icon">🔧 </i><span> لإعدادت<span></a></li>
-            <li><a href="camera.html"><i>🎥</i><span>كاميرات المراقبة</span></a></li>
-            <li class="logout"><a href="login.html"><i>🔐</i><span>تسجيل الخروج</span></a></li>
+            <li><a href="/statistics"><i>📈</i><span>الإحصائيات</span></a></li>
+            <li><a href="/map"><i>🗺️</i><span>الخرائط</span></a></li>
+            <li><a href="/prediction"><i>⚡</i><span>التنبؤات</span></a></li>
+            <li><a href="/settings"><i class="icon">🔧</i><span>الإعدادات</span></a></li>
+            <li><a href="/cameras"><i>🎥</i><span>كاميرات المراقبة</span></a></li>
+            <li class="logout"><a href="/logout"><i>🔐</i><span>تسجيل الخروج</span></a></li>
         </ul>
     </aside>
 
@@ -56,22 +61,22 @@
                     <input type="text" id="plate" placeholder="رقم اللوحة" required>
                     <select id="type" required>
                         <option value="">نوع المركبة</option>
-                        <option>سيارة</option>
-                        <option>شاحنة</option>
-                        <option>دراجة</option>
+                        <option value="سيارة">سيارة</option>
+                        <option value="شاحنة">شاحنة</option>
+                        <option value="دراجة">دراجة</option>
                     </select>
                 </div>
 
                 <div class="row">
                     <input type="text" id="color" placeholder="لون المركبة" required>
-                    <input type="text" id="model" placeholder="الموديل / السنة">
+                    <input type="text" id="model" placeholder="الموديل / السنة (مثال: كامري 2024)">
                 </div>
 
                 <h3>🧍‍♂️ بيانات المالك</h3>
 
                 <div class="row">
                     <input type="text" id="owner" placeholder="اسم المالك" required>
-                    <input type="text" id="phone" placeholder="رقم الهاتف">
+                    <input type="text" id="phone" placeholder="رقم الهوية / الهاتف">
                 </div>
 
                 <h3>⚙️ حالة المركبة</h3>
@@ -79,17 +84,19 @@
                 <div class="row">
                     <select id="status" required>
                         <option value="">حالة الترخيص</option>
-                        <option>سارية</option>
-                        <option>منتهية</option>
-                        <option>موقوفة</option>
+                        <option value="سارية">سارية</option>
+                        <option value="منتهية">منتهية</option>
+                        <option value="موقوفة">موقوفة</option>
                     </select>
                 </div>
 
                 <!-- ACTIONS -->
                 <div class="actions">
-                    <button type="submit" class="btn primary">تسجيل المركبة</button>
+                    <button type="submit" class="btn primary" id="submitBtn">تسجيل المركبة</button>
                     <button type="button" class="btn cancel" id="cancelBtn">إلغاء</button>
                 </div>
+
+                <div id="feedbackBox" class="feedback"></div>
 
             </form>
 
@@ -97,6 +104,77 @@
 
     </section>
 
-    <script src="add-vehicle.js"></script>
+    <script>
+        const API_VEHICLES = "/api/vehicles";
+        const form = document.getElementById("vehicleForm");
+        const submitBtn = document.getElementById("submitBtn");
+        const feedbackBox = document.getElementById("feedbackBox");
+
+        function showFeedback(message, isError = false) {
+            feedbackBox.textContent = message;
+            feedbackBox.className = `feedback ${isError ? "err" : "ok"}`;
+        }
+
+        function parseModelAndYear(raw) {
+            const text = (raw || "").trim();
+            if (!text) return { model: null, year: null };
+            const match = text.match(/\b(19|20)\d{2}\b/);
+            const year = match ? Number(match[0]) : null;
+            const model = match ? text.replace(match[0], "").trim() || text : text;
+            return { model, year };
+        }
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const rawModel = document.getElementById("model").value;
+            const { model, year } = parseModelAndYear(rawModel);
+
+            const payload = {
+                plate_number: document.getElementById("plate").value.trim(),
+                vehicle_type: document.getElementById("type").value,
+                color: document.getElementById("color").value.trim(),
+                model,
+                year,
+                owner_name: document.getElementById("owner").value.trim(),
+                owner_id: document.getElementById("phone").value.trim() || null,
+                license_status: document.getElementById("status").value,
+            };
+
+            submitBtn.disabled = true;
+            try {
+                const res = await fetch(API_VEHICLES, {
+                    method: "POST",
+                    credentials: "include",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload),
+                });
+
+                if (res.status === 401) {
+                    window.location.href = "/login";
+                    return;
+                }
+
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    throw new Error(data.detail || "تعذر تسجيل المركبة");
+                }
+
+                showFeedback(`تم تسجيل المركبة (${payload.plate_number}) بنجاح. جاري التحويل...`);
+                form.reset();
+                setTimeout(() => {
+                    window.location.href = "/vehicles";
+                }, 800);
+            } catch (err) {
+                showFeedback(err.message, true);
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+
+        document.getElementById("cancelBtn").addEventListener("click", () => {
+            window.location.href = "/vehicles";
+        });
+    </script>
 </body>
 </html>
