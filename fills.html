@@ -3,17 +3,217 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>إدارة الملفات</title>
-    <!-- style -->
-    <link rel="stylesheet" href="/static/fills.css">
-    <link rel="stylesheet" href="/static/active.css">
-    <script src="/static/active.js"></script>
+    <title>إدارة الملفات | نظام المرور الذكي</title>
     <style>
-        .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; z-index: 1000; }
-        .modal-box { background: #fff; padding: 22px; border-radius: 12px; width: 100%; max-width: 440px; }
-        .form-row { margin-bottom: 12px; display: flex; flex-direction: column; gap: 4px; }
-        .form-row input, .form-row select { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; }
+        :root {
+            --bg-page: #f1f5f9;
+            --bg-surface: #ffffff;
+            --bg-sidebar: #0f172a;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --primary: #1d4ed8;
+            --primary-hover: #1e40af;
+            --danger: #b91c1c;
+            --danger-bg: #fee2e2;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+            background: var(--bg-page);
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 250px;
+            height: 100vh;
+            overflow-y: auto;
+            background: var(--bg-sidebar);
+            color: #e2e8f0;
+            padding: 18px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            z-index: 900;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 8px 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo-img { width: 34px; height: 34px; object-fit: contain; border-radius: 8px; }
+        .logo-text { font-weight: 700; font-size: 16px; white-space: nowrap; }
+
+        .menu { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+        .menu li a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: 8px;
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 14px;
+            white-space: nowrap;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+        .menu li a:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+        .menu li a.active,
+        .menu li.active a { background: var(--primary); color: #fff; font-weight: 600; }
+        .menu li.icon-aut { margin-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 10px; }
+
+        .main {
+            position: relative;
+            z-index: 1;
+            pointer-events: auto;
+            margin-right: 250px;
+            width: calc(100% - 250px);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .navbar {
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border-color);
+            padding: 14px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .left-nav { display: flex; align-items: baseline; gap: 12px; }
+        .left-nav .title { font-weight: 700; font-size: 17px; }
+        .left-nav .date { color: var(--text-muted); font-size: 13px; }
+        .notify { font-style: normal; font-size: 18px; }
+
+        .files-page { padding: 24px; display: flex; flex-direction: column; gap: 20px; }
+
+        .files-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .files-header h2 { margin: 0; font-size: 22px; }
+
+        .files-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+        .files-actions input {
+            padding: 9px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            background: var(--bg-surface);
+            min-width: 240px;
+            font-size: 14px;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background: var(--bg-surface);
+            color: var(--text-main);
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn.upload-btn {
+            border: none;
+            background: var(--primary);
+            color: #fff;
+        }
+        .btn.upload-btn:hover { background: var(--primary-hover); }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .files-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 16px;
+        }
+
+        .file-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+        .file-icon { font-size: 28px; }
+        .file-card h4 { margin: 0; font-size: 15px; word-break: break-word; }
+        .file-card p { margin: 0; font-size: 13px; color: var(--text-muted); }
+
+        .file-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+        .tag.ai {
+            background: #eff6ff;
+            color: var(--primary);
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .file-buttons { margin-top: auto; display: flex; justify-content: flex-end; }
+        .file-buttons button.delete {
+            border: none;
+            background: var(--danger-bg);
+            color: var(--danger);
+            padding: 7px 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 16px;
+        }
+        .modal-backdrop.is-open { display: flex; pointer-events: auto; }
+        .modal-backdrop:not(.is-open) { display: none !important; pointer-events: none !important; }
+
+        .modal-box {
+            background: var(--bg-surface);
+            padding: 22px;
+            border-radius: 14px;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+        .modal-box h3 { margin: 0 0 14px; }
+        .form-row { margin-bottom: 12px; display: flex; flex-direction: column; gap: 5px; }
+        .form-row label { font-size: 13px; font-weight: 600; color: #334155; }
+        .form-row input, .form-row select {
+            padding: 9px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 14px;
+        }
         .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+        @media (max-width: 900px) {
+            .sidebar { position: static; width: 100%; height: auto; }
+            .main { margin-right: 0; width: 100%; }
+            .files-actions input { min-width: 100%; }
+        }
     </style>
 </head>
 <body>
@@ -32,10 +232,8 @@
             <li><a href="/violations"><i class="icon">⚠️</i><span>المخالفات</span></a></li>
             <li><a href="/analysis"><i class="icon">📊</i><span>تحليلات البيانات</span></a></li>
             <li><a href="/users"><i class="icon">🧍‍♂️</i><span>المستخدمين</span></a></li>
-            <li><a href="/files" class="active"><i class="icon">📁</i><span>إدارة الملفات</span></a></li>
+            <li class="active"><a href="/files" class="active"><i class="icon">📁</i><span>إدارة الملفات</span></a></li>
             <li><a href="/inspection"><i class="icon">📍</i><span>نقاط التفتيش</span></a></li>
-
-            <!-- الصفحات الجديدة -->
             <li><a href="/statistics"><i class="icon">📈</i><span>الإحصائيات</span></a></li>
             <li><a href="/map"><i class="icon">🗺️</i><span>الخرائط</span></a></li>
             <li><a href="/prediction"><i class="icon">⚡</i><span>التنبؤات</span></a></li>
@@ -47,41 +245,35 @@
 
     <!-- ============ MAIN CONTENT ============ -->
     <section class="main">
-
-        <!-- NAVBAR -->
         <nav class="navbar">
             <div class="left-nav">
                 <span class="title">نظام المرور الذكي</span>
                 <span class="date">ديسمبر 2026</span>
             </div>
-
             <div class="right-nav">
                 <i class="notify">🔔</i>
             </div>
         </nav>
 
         <section class="files-page">
-            <!-- Header -->
             <div class="files-header">
                 <h2>📁 إدارة الملفات الذكية</h2>
-
                 <div class="files-actions">
                     <input type="text" id="fileSearch" placeholder="🔍 ابحث عن ملف أو تصنيف...">
                     <button type="button" class="btn upload-btn" id="openUploadModalBtn">⬆ رفع ملف</button>
                 </div>
             </div>
 
-            <!-- Files Grid -->
             <div class="files-grid" id="filesGrid">
                 <p>جاري تحميل الملفات...</p>
             </div>
         </section>
-    </main>
+    </section>
 
     <!-- Upload File Modal -->
-    <div class="modal-backdrop" id="uploadModal">
+    <div class="modal-backdrop" id="uploadModal" role="dialog" aria-modal="true" aria-labelledby="uploadModalTitle">
         <div class="modal-box">
-            <h3>⬆ تسجيل / رفع ملف</h3>
+            <h3 id="uploadModalTitle">⬆ تسجيل / رفع ملف</h3>
             <form id="uploadForm">
                 <div class="form-row">
                     <label for="fileInput">اختر ملفاً (اختياري)</label>
@@ -96,7 +288,7 @@
                     <input type="text" id="categoryInput" placeholder="مثال: تقارير / الملك فهد">
                 </div>
                 <div class="modal-actions">
-                    <button type="submit" class="btn upload-btn">حفظ</button>
+                    <button type="submit" class="btn upload-btn" id="saveFileBtn">حفظ</button>
                     <button type="button" class="btn" id="closeUploadModalBtn">إلغاء</button>
                 </div>
             </form>
@@ -112,6 +304,16 @@
         const form = document.getElementById("uploadForm");
         const fileInput = document.getElementById("fileInput");
         const searchInput = document.getElementById("fileSearch");
+        const saveBtn = document.getElementById("saveFileBtn");
+
+        function escapeHtml(value) {
+            return String(value ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
 
         function formatSize(bytes) {
             const n = Number(bytes) || 0;
@@ -128,37 +330,42 @@
             }
 
             grid.innerHTML = items.map((f) => `
-                <div class="file-card" data-area="${f.category || ""}">
+                <div class="file-card" data-area="${escapeHtml(f.category || "")}">
                     <div class="file-icon">📄</div>
-                    <h4>${f.filename || "ملف"}</h4>
-                    <p>${f.file_type || "ملف"} • ${formatSize(f.size)}</p>
+                    <h4>${escapeHtml(f.filename || f.name || "ملف")}</h4>
+                    <p>${escapeHtml(f.file_type || "ملف")} • ${formatSize(f.size)}</p>
                     <div class="file-tags">
-                        <span class="tag ai">${f.category || "عام"}</span>
+                        <span class="tag ai">${escapeHtml(f.category || "عام")}</span>
                     </div>
                     <div class="file-buttons">
-                        <button type="button" class="delete" onclick="deleteFile(${f.id})">🗑 حذف</button>
+                        <button type="button" class="delete" data-file-id="${escapeHtml(f.id)}">🗑 حذف</button>
                     </div>
                 </div>
             `).join("");
         }
 
         async function loadFiles() {
-            const res = await fetch(API_FILES, { credentials: "include" });
-            if (res.status === 401) {
-                window.location.href = "/login";
-                return;
+            try {
+                const res = await fetch(API_FILES, { credentials: "include" });
+                if (res.status === 401) {
+                    window.location.href = "/login";
+                    return;
+                }
+                if (!res.ok) {
+                    grid.innerHTML = `<p>تعذر تحميل الملفات (HTTP ${res.status} — تأكد من إضافة مسارات /api/files في routes_crud.py)</p>`;
+                    return;
+                }
+                const data = await res.json().catch(() => []);
+                filesCache = Array.isArray(data) ? data : (data?.items || []);
+                renderFiles(filesCache);
+            } catch (err) {
+                grid.innerHTML = `<p>خطأ في الاتصال: ${escapeHtml(err.message)}</p>`;
             }
-            if (!res.ok) {
-                grid.innerHTML = "<p>تعذر تحميل الملفات (تأكد من إضافة مسارات /api/files في routes_crud.py)</p>";
-                return;
-            }
-            filesCache = await res.json();
-            renderFiles(filesCache);
         }
 
         async function deleteFile(id) {
             if (!confirm("هل أنت متأكد من حذف هذا الملف؟")) return;
-            const res = await fetch(`${API_FILES}/${id}`, {
+            const res = await fetch(`${API_FILES}/${encodeURIComponent(id)}`, {
                 method: "DELETE",
                 credentials: "include",
             });
@@ -171,6 +378,15 @@
                 return;
             }
             await loadFiles();
+        }
+
+        function openModal() {
+            modal.classList.add("is-open");
+            document.getElementById("filenameInput").focus();
+        }
+
+        function closeModal() {
+            modal.classList.remove("is-open");
         }
 
         fileInput.addEventListener("change", () => {
@@ -186,64 +402,82 @@
             const filename = document.getElementById("filenameInput").value.trim();
             const category = document.getElementById("categoryInput").value.trim() || "عام";
 
-            let res;
-            if (chosen) {
-                const fd = new FormData();
-                fd.append("file", chosen);
-                fd.append("filename", filename || chosen.name);
-                fd.append("category", category);
-                res = await fetch(API_FILES, {
-                    method: "POST",
-                    credentials: "include",
-                    body: fd,
-                });
-            } else {
-                const ext = filename.includes(".") ? filename.split(".").pop().toLowerCase() : "file";
-                res = await fetch(API_FILES, {
-                    method: "POST",
-                    credentials: "include",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        filename,
-                        file_type: ext,
-                        size: 0,
-                        category,
-                    }),
-                });
-            }
+            saveBtn.disabled = true;
+            try {
+                let res;
+                if (chosen) {
+                    const fd = new FormData();
+                    fd.append("file", chosen);
+                    fd.append("filename", filename || chosen.name);
+                    fd.append("category", category);
+                    res = await fetch(API_FILES, {
+                        method: "POST",
+                        credentials: "include",
+                        body: fd,
+                    });
+                } else {
+                    const ext = filename.includes(".") ? filename.split(".").pop().toLowerCase() : "file";
+                    res = await fetch(API_FILES, {
+                        method: "POST",
+                        credentials: "include",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            filename,
+                            file_type: ext,
+                            size: 0,
+                            category,
+                        }),
+                    });
+                }
 
-            if (res.status === 401) {
-                window.location.href = "/login";
-                return;
-            }
-            if (!res.ok) {
-                const err = await res.json().catch(() => ({}));
-                alert(err.detail || "تعذر حفظ الملف");
-                return;
-            }
+                if (res.status === 401) {
+                    window.location.href = "/login";
+                    return;
+                }
+                if (!res.ok) {
+                    const err = await res.json().catch(() => ({}));
+                    alert(err.detail || "تعذر حفظ الملف");
+                    return;
+                }
 
-            form.reset();
-            modal.style.display = "none";
-            await loadFiles();
+                form.reset();
+                closeModal();
+                await loadFiles();
+            } finally {
+                saveBtn.disabled = false;
+            }
+        });
+
+        grid.addEventListener("click", (e) => {
+            const btn = e.target.closest("button.delete[data-file-id]");
+            if (btn) deleteFile(btn.dataset.fileId);
         });
 
         searchInput.addEventListener("input", (e) => {
             const q = e.target.value.trim().toLowerCase();
             const filtered = filesCache.filter((f) =>
-                [f.filename, f.file_type, f.category]
+                [f.filename, f.name, f.file_type, f.category]
                     .filter(Boolean)
                     .some((v) => String(v).toLowerCase().includes(q))
             );
             renderFiles(filtered);
         });
 
-        document.getElementById("openUploadModalBtn").addEventListener("click", () => {
-            modal.style.display = "flex";
+        document.getElementById("openUploadModalBtn").addEventListener("click", openModal);
+        document.getElementById("closeUploadModalBtn").addEventListener("click", closeModal);
+        modal.addEventListener("click", (e) => {
+            if (e.target === modal) closeModal();
         });
-        document.getElementById("closeUploadModalBtn").addEventListener("click", () => {
-            modal.style.display = "none";
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && modal.classList.contains("is-open")) closeModal();
         });
-        document.addEventListener("DOMContentLoaded", loadFiles);
+
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", loadFiles);
+        } else {
+            loadFiles();
+        }
     </script>
+    <script src="/static/active.js" defer></script>
 </body>
 </html>
