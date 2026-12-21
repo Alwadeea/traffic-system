@@ -3,42 +3,83 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>شكراً لك</title>
     <link rel="stylesheet" href="/static/thanks.css">
+    <style>
+        .thanks-nav {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            display: flex;
+            gap: 8px;
+            z-index: 50;
+        }
+        .thanks-nav a {
+            text-decoration: none;
+            background: rgba(15, 23, 42, 0.85);
+            color: #fff;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .thanks-paragraph {
+            margin: 0 0 14px;
+            line-height: 1.9;
+        }
+        .thanks-show {
+            opacity: 1 !important;
+            transform: translateY(0) scale(1) !important;
+        }
+    </style>
 </head>
 
 <body>
 
+    <nav class="thanks-nav">
+        <a href="/">🏠 الرئيسية</a>
+        <a href="/dashboard">📊 لوحة التحكم</a>
+        <a href="/services">🧩 الخدمات</a>
+    </nav>
+
     <div class="container">
 
-      
         <div class="circle" id="circle">
             شكراً
         </div>
 
-       
         <div class="message" id="message">
             <h1>شكراً لك 🤍</h1>
-            <p>
+            <p class="thanks-paragraph">
                 بعد رحلة من السعي والعمل، ها أنا ذا أبلغ شاطئ التخرج. في هذه اللحظة، يختلط الفرح بالشكر.
-                
                 أشكر والديّ، يا من صنعتم مني إنساناً، وغذّيتم أحلامي بالدعاء والصبر والحب، هذا النجاح هو فخرٌ لكم قبل أن يكون لي.
-                
-               
-            </P> أشكر مشرفي الدكتورة [مناهل]، <P>
-             الذي كان كالقبطان الحكيم الذي يوجه السفينة في بحر البحث، فجزاه الله خير الجزاء.
-                
-                أشكر زملائي وأخوتي، فمعكم كانت المحطات أجمل والتحديات أهون.
-                
+            </p>
+            <p class="thanks-paragraph">
+                أشكر مشرفي الدكتورة [مناهل]، التي كانت كالقبطان الحكيم الذي يوجه السفينة في بحر البحث، فجزاها الله خير الجزاء.
+            </p>
+            <p class="thanks-paragraph">
+                أشكر زملائي وإخوتي، فمعكم كانت المحطات أجمل والتحديات أهون.
                 شكراً لكل قلوبٍ سامية ساندتني، وكل أيادٍ بيضاء مدت لي. لقد كان وجودكم بركة وسبباً في إتمام هذا المشروع.
-
-                <b>واخيرا شكر🤍 الي كل اساتزتي في الكليه الاردنيه </b>
+            </p>
+            <p class="thanks-paragraph">
+                <b>وأخيراً شكر 🤍 إلى كل أساتذتي في الكلية الأردنية.</b>
             </p>
         </div>
 
     </div>
 
-    <script src="thanks.js"></script>
+    <script src="/static/thanks.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const circle = document.getElementById("circle");
+            const message = document.getElementById("message");
+            setTimeout(() => {
+                circle?.classList.add("thanks-show");
+                message?.classList.add("thanks-show");
+            }, 150);
+        });
+    </script>
 </body>
 
 </html>
