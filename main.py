@@ -288,6 +288,7 @@ HTML_REDIRECTS = {
     "/violations.html": "/violations",
     "/analysis.html": "/analysis",
     "/user.html": "/users",
+    "/login.html": "/login",
     "/fills.html": "/files",
     "/inspection.html": "/inspection",
     "/statistics.html": "/statistics",
