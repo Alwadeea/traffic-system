@@ -4,8 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>نقاط التفتيش | نظام المرور الذكي</title>
-    <link rel="stylesheet" href="/static/inspection.css">
-    <link rel="stylesheet" href="/static/active.css">
     <script src="/static/active.js"></script>
     <style>
         :root {
@@ -36,19 +34,19 @@
         }
 
         .sidebar {
-            position: fixed !important;
-            top: 0 !important;
-            right: 0 !important;
-            width: 250px !important;
-            height: 100vh !important;
-            overflow-y: auto !important;
-            background: var(--bg-sidebar) !important;
-            color: #e2e8f0 !important;
-            padding: 18px 14px !important;
-            display: flex !important;
-            flex-direction: column !important;
-            gap: 16px !important;
-            z-index: 900 !important;
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 250px;
+            height: 100vh;
+            overflow-y: auto;
+            background: var(--bg-sidebar);
+            color: #e2e8f0;
+            padding: 18px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            z-index: 900;
         }
 
         .logo {
@@ -60,7 +58,7 @@
         }
 
         .logo-img { width: 34px; height: 34px; object-fit: contain; border-radius: 8px; }
-        .logo-text { font-weight: 700; font-size: 16px; }
+        .logo-text { font-weight: 700; font-size: 16px; white-space: nowrap; }
 
         .menu { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
         .menu li a {
@@ -72,6 +70,7 @@
             color: #cbd5e1;
             text-decoration: none;
             font-size: 14px;
+            white-space: nowrap;
             transition: background 0.15s ease, color 0.15s ease;
         }
         .menu li a:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
@@ -79,14 +78,14 @@
         .menu li.icon-aut { margin-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 10px; }
 
         .main {
-            margin-right: 250px !important;
-            width: calc(100% - 250px) !important;
-            min-height: 100vh !important;
-            display: flex !important;
-            flex-direction: column !important;
-            opacity: 1 !important;
-            visibility: visible !important;
-            transform: none !important;
+            margin-right: 250px;
+            width: calc(100% - 250px);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            opacity: 1;
+            visibility: visible;
+            transform: none;
         }
 
         .navbar {
@@ -105,13 +104,15 @@
 
         .stats-page,
         .checkpoints-page {
-            display: block !important;
-            opacity: 1 !important;
-            visibility: visible !important;
-            transform: none !important;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            opacity: 1;
+            visibility: visible;
+            transform: none;
         }
 
-        .checkpoints-page { padding: 24px; display: flex !important; flex-direction: column; gap: 20px; }
+        .checkpoints-page { padding: 24px; }
 
         .page-header {
             display: flex;
@@ -156,7 +157,7 @@
 
         .checkpoint-kpis {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            grid-template-columns: repeat(4, minmax(180px, 1fr));
             gap: 14px;
         }
 
@@ -249,16 +250,21 @@
         }
         .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 
+        @media (max-width: 1100px) {
+            .checkpoint-kpis { grid-template-columns: repeat(2, minmax(180px, 1fr)); }
+        }
+
         @media (max-width: 900px) {
             .sidebar {
-                position: static !important;
-                width: 100% !important;
-                height: auto !important;
+                position: static;
+                width: 100%;
+                height: auto;
             }
             .main {
-                margin-right: 0 !important;
-                width: 100% !important;
+                margin-right: 0;
+                width: 100%;
             }
+            .checkpoint-kpis { grid-template-columns: 1fr; }
             .toolbar input { min-width: 100%; }
         }
     </style>
@@ -327,4 +333,110 @@
                         <h4>نقاط مغلقة / حرجة</h4>
                         <span class="num" id="kpiClosedPoints">0</span>
                     </div>
-                    <div class="kpi
+                    <div class="kpi ai">
+                        <h4>إجمالي النقاط</h4>
+                        <span class="num" id="kpiTotalPoints">0</span>
+                    </div>
+                </div>
+
+                <!-- Checkpoints Table -->
+                <div class="table-card">
+                    <div class="toolbar">
+                        <h3>📋 قائمة نقاط التفتيش</h3>
+                        <div class="toolbar-controls">
+                            <select id="statusFilter" aria-label="تصفية حسب الحالة">
+                                <option value="">كل الحالات</option>
+                                <option value="نشط">نشط</option>
+                                <option value="مزدحم">مزدحم</option>
+                                <option value="مغلق">مغلق</option>
+                            </select>
+                            <input type="text" id="inspectionSearch" placeholder="🔍 ابحث بالاسم أو الموقع أو المسؤول...">
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>النقطة</th>
+                                    <th>الموقع</th>
+                                    <th>الحالة</th>
+                                    <th>الضغط</th>
+                                    <th>المسؤول</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inspectionTableBody">
+                                <tr><td colspan="6">جاري تحميل نقاط التفتيش...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </section>
+    </section>
+
+    <!-- Add Inspection Point Modal -->
+    <div class="modal-backdrop" id="inspectionModal" role="dialog" aria-modal="true" aria-labelledby="inspectionModalTitle">
+        <div class="modal-box">
+            <h3 id="inspectionModalTitle">➕ إضافة نقطة تفتيش</h3>
+            <form id="inspectionForm">
+                <div class="form-row">
+                    <label for="pointName">اسم النقطة</label>
+                    <input type="text" id="pointName" required>
+                </div>
+                <div class="form-row">
+                    <label for="pointLocation">الموقع</label>
+                    <input type="text" id="pointLocation" required>
+                </div>
+                <div class="form-row">
+                    <label for="pointStatus">الحالة</label>
+                    <select id="pointStatus">
+                        <option value="نشط">نشط</option>
+                        <option value="مزدحم">مزدحم</option>
+                        <option value="مغلق">مغلق</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <label for="pointTraffic">مستوى الازدحام</label>
+                    <select id="pointTraffic">
+                        <option value="منخفض">منخفض</option>
+                        <option value="متوسط">متوسط</option>
+                        <option value="مرتفع">مرتفع</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <label for="pointOfficer">الضابط المسؤول</label>
+                    <input type="text" id="pointOfficer">
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn-add" id="saveInspectionBtn">حفظ</button>
+                    <button type="button" class="btn-secondary" id="closeInspectionModalBtn">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_INSPECTIONS = "/api/inspection-points";
+        let pointsCache = [];
+
+        const tbody = document.getElementById("inspectionTableBody");
+        const modal = document.getElementById("inspectionModal");
+        const form = document.getElementById("inspectionForm");
+        const searchInput = document.getElementById("inspectionSearch");
+        const statusFilter = document.getElementById("statusFilter");
+        const banner = document.getElementById("inspectionBanner");
+        const saveBtn = document.getElementById("saveInspectionBtn");
+
+        function escapeHtml(value) {
+            return String(value ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function showBanner(msg, isError = false) {
+            banner.textContent = msg;
+            banner.
