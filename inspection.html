@@ -4,103 +4,100 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>نقاط التفتيش</title>
-     <!--style-->
-     <link rel="stylesheet" href="/static/inspection.css">
+    <!-- style -->
+    <link rel="stylesheet" href="/static/inspection.css">
     <link rel="stylesheet" href="/static/active.css">
     <script src="/static/active.js"></script>
+    <style>
+        .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+        .toolbar input { padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 8px; min-width: 240px; }
+        .btn-add { padding: 9px 14px; border: none; border-radius: 8px; background: #1d4ed8; color: #fff; cursor: pointer; }
+        .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; z-index: 1000; }
+        .modal-box { background: #fff; padding: 22px; border-radius: 12px; width: 100%; max-width: 440px; }
+        .form-row { margin-bottom: 12px; display: flex; flex-direction: column; gap: 4px; }
+        .form-row input, .form-row select { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    </style>
 </head>
 <body>
     <!-- ============ SIDEBAR ============ -->
     <aside class="sidebar">
         <div class="logo">
-            <img src="images.png" alt="شعار" class="logo-img">
+            <img src="/static/images.png" alt="شعار" class="logo-img">
             <span class="logo-text">إدارة المرور</span>
         </div>
-    
+
         <ul class="menu">
-    
-            <li><a href="posss.html"><i class="icon">🏠</i><span>الرئيسية</span></a></li>
-            <li><a href="index.html"><i class="icon">📊</i><span>لوحة التحكم</span></a></li>
-            <li><a href="cars.html"><i class="icon">🚗</i><span>المركبات</span></a></li>
-            <li><a href="add-vehicle.html"><i class="icon">📄</i><span>تسجيل مركبة جديدة</span></a></li>
-            <li><a href="violations.html"><i class="icon">⚠️</i><span>المخالفات</span></a></li>
-            <li><a href="analysis.html"><i class="icon">📊</i><span>تحليلات البيانات</span></a></li>
-            <li><a href="user.html"><i class="icon">🧍‍♂️</i><span>المستخدمين</span></a></li>
-            <li><a href="fills.html"><i class="icon">📁</i><span>إدارة الملفات</span></a></li>
-            <li><a href="inspection.html"><i class="icon">📍</i><span>نقاط التفتيش</span></a></li>
-    
-    
+            <li><a href="/"><i class="icon">🏠</i><span>الرئيسية</span></a></li>
+            <li><a href="/dashboard"><i class="icon">📊</i><span>لوحة التحكم</span></a></li>
+            <li><a href="/vehicles"><i class="icon">🚗</i><span>المركبات</span></a></li>
+            <li><a href="/add-vehicle"><i class="icon">📄</i><span>تسجيل مركبة جديدة</span></a></li>
+            <li><a href="/violations"><i class="icon">⚠️</i><span>المخالفات</span></a></li>
+            <li><a href="/analysis"><i class="icon">📊</i><span>تحليلات البيانات</span></a></li>
+            <li><a href="/users"><i class="icon">🧍‍♂️</i><span>المستخدمين</span></a></li>
+            <li><a href="/files"><i class="icon">📁</i><span>إدارة الملفات</span></a></li>
+            <li class="active"><a href="/inspection"><i class="icon">📍</i><span>نقاط التفتيش</span></a></li>
+
             <!-- الصفحات الجديدة -->
-            <li><a href="statistic.html"><i class="icon">📈</i><span>الاحصائيات</span></a></li>
-            <li><a href="map.html"><i class="icon">🗺️</i><span>الخرائط</span></a></li>
-            <li><a href="prediction.htm"><i class="icon">⚡</i><span>التنبؤات</span></a></li>
-            <li><a href="stting.html"><i class="icon">🔧</i><span> لإعدادت<span></a></li>
-            <li><a href="camera.htm"><i class="icon">🎥</i><span>كاميرات المراقبة</span></a></li>
-            <li class="icon-aut"><a href="login.html"><i class="icon">🔐</i><span>تسجيل لخروج</span></a></li>
+            <li><a href="/statistics"><i class="icon">📈</i><span>الإحصائيات</span></a></li>
+            <li><a href="/map"><i class="icon">🗺️</i><span>الخرائط</span></a></li>
+            <li><a href="/prediction"><i class="icon">⚡</i><span>التنبؤات</span></a></li>
+            <li><a href="/settings"><i class="icon">🔧</i><span>الإعدادات</span></a></li>
+            <li><a href="/cameras"><i class="icon">🎥</i><span>كاميرات المراقبة</span></a></li>
+            <li class="icon-aut"><a href="/logout"><i class="icon">🔐</i><span>تسجيل الخروج</span></a></li>
         </ul>
     </aside>
-    
+
     <!-- ============ MAIN CONTENT ============ -->
     <section class="main">
-    
+
         <!-- NAVBAR -->
         <nav class="navbar">
             <div class="left-nav">
                 <span class="title">نظام المرور الذكي</span>
-                <span class="date">مارس 2029</span>
+                <span class="date">ديسمبر 2026</span>
             </div>
-    
+
             <div class="right-nav">
                 <i class="notify">🔔</i>
             </div>
         </nav>
-        <section class="stats-page">
 
+        <section class="stats-page">
             <section class="checkpoints-page">
-            
+
                 <!-- Header -->
                 <div class="page-header">
                     <h2>🚧 إدارة نقاط التفتيش الذكية</h2>
-                    <button class="ai-btn">🧠 تحليل فوري</button>
+                    <button type="button" class="btn-add" id="openInspectionModalBtn">+ إضافة نقطة تفتيش</button>
                 </div>
-            
+
                 <!-- Live KPIs -->
                 <div class="checkpoint-kpis">
                     <div class="kpi">
                         <h4>نقاط نشطة</h4>
-                        <span class="num" data-target="12">0</span>
+                        <span class="num" id="kpiActivePoints">0</span>
                     </div>
                     <div class="kpi warning">
                         <h4>نقاط مزدحمة</h4>
-                        <span class="num" data-target="4">0</span>
+                        <span class="num" id="kpiBusyPoints">0</span>
                     </div>
                     <div class="kpi danger">
-                        <h4>نقاط عالية الخطورة</h4>
-                        <span class="num" data-target="2">0</span>
+                        <h4>نقاط مغلقة / حرجة</h4>
+                        <span class="num" id="kpiClosedPoints">0</span>
                     </div>
                     <div class="kpi ai">
-                        <h4>توقع الذروة</h4>
-                        <span>⏱ خلال 45 دقيقة</span>
+                        <h4>إجمالي النقاط</h4>
+                        <span class="num" id="kpiTotalPoints">0</span>
                     </div>
                 </div>
-            
-                <!-- Map + Control -->
-                <div class="map-section">
-                    <div class="map-placeholder">
-                        🗺 خريطة نقاط التفتيش التفاعلية
-                        <span class="pulse"></span>
-                    </div>
-            
-                    <div class="map-actions">
-                        <button>🚔 إرسال دورية</button>
-                        <button>📍 تحديد منطقة خطر</button>
-                        <button>📡 ربط كاميرات</button>
-                    </div>
-                </div>
-            
+
                 <!-- Checkpoints Table -->
                 <div class="table-card">
-                    <h3>📋 قائمة نقاط التفتيش</h3>
+                    <div class="toolbar">
+                        <h3>📋 قائمة نقاط التفتيش</h3>
+                        <input type="text" id="inspectionSearch" placeholder="🔍 ابحث بالاسم أو الموقع أو المسؤول...">
+                    </div>
                     <table>
                         <thead>
                             <tr>
@@ -109,59 +106,161 @@
                                 <th>الموقع</th>
                                 <th>الحالة</th>
                                 <th>الضغط</th>
-                                <th>إجراء</th>
+                                <th>المسؤول</th>
                             </tr>
                         </thead>
-                        <tbody>
-                            <tr>
-                                <td>1</td>
-                                <td>نقطة النيل</td>
-                                <td>شارع النيل</td>
-                                <td class="active">🟢 نشطة</td>
-                                <td>منخفض</td>
-                                <td><button class="small">تحكم</button></td>
-                            </tr>
-                            <tr>
-                                <td>2</td>
-                                <td>نقطة المطار</td>
-                                <td>طريق المطار</td>
-                                <td class="busy">🟡 مزدحمة</td>
-                                <td>مرتفع</td>
-                                <td><button class="small">تحكم</button></td>
-                            </tr>
-                            <tr>
-                                <td>3</td>
-                                <td>نقطة الكبري</td>
-                                <td>الكبري</td>
-                                <td class="danger">🔴 خطر</td>
-                                <td>حرج</td>
-                                <td><button class="small danger">إرسال دعم</button></td>
-                            </tr>
+                        <tbody id="inspectionTableBody">
+                            <tr><td colspan="6">جاري تحميل نقاط التفتيش...</td></tr>
                         </tbody>
                     </table>
                 </div>
-            
-                <!-- AI Insights -->
-                <div class="ai-insights">
-                    <h3>🤖 توصيات ذكية</h3>
-                    <ul>
-                        <li>🚨 زيادة الدوريات عند نقطة الكبري خلال ساعة</li>
-                        <li>📈 توقع ازدحام المطار بعد 6 مساءً</li>
-                        <li>🛑 اقتراح نقطة تفتيش مؤقتة بطريق الصحافة</li>
-                    </ul>
-            
-                    <div class="ai-actions">
-                        <button>✅ تنفيذ الكل</button>
-                        <button>✏ تعديل</button>
-                    </div>
-                </div>
-            
+
             </section>
-<script src="inspection.js"></script>              
+        </section>
+    </section>
+
+    <!-- Add Inspection Point Modal -->
+    <div class="modal-backdrop" id="inspectionModal">
+        <div class="modal-box">
+            <h3>➕ إضافة نقطة تفتيش</h3>
+            <form id="inspectionForm">
+                <div class="form-row">
+                    <label for="pointName">اسم النقطة</label>
+                    <input type="text" id="pointName" required>
+                </div>
+                <div class="form-row">
+                    <label for="pointLocation">الموقع</label>
+                    <input type="text" id="pointLocation" required>
+                </div>
+                <div class="form-row">
+                    <label for="pointStatus">الحالة</label>
+                    <select id="pointStatus">
+                        <option value="نشط">نشط</option>
+                        <option value="مزدحم">مزدحم</option>
+                        <option value="مغلق">مغلق</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <label for="pointTraffic">مستوى الازدحام</label>
+                    <select id="pointTraffic">
+                        <option value="منخفض">منخفض</option>
+                        <option value="متوسط">متوسط</option>
+                        <option value="مرتفع">مرتفع</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <label for="pointOfficer">الضابط المسؤول</label>
+                    <input type="text" id="pointOfficer">
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn-add">حفظ</button>
+                    <button type="button" id="closeInspectionModalBtn">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_INSPECTIONS = "/api/inspection-points";
+        let pointsCache = [];
+
+        const tbody = document.getElementById("inspectionTableBody");
+        const modal = document.getElementById("inspectionModal");
+        const form = document.getElementById("inspectionForm");
+        const searchInput = document.getElementById("inspectionSearch");
+
+        function updateKpis(items) {
+            document.getElementById("kpiTotalPoints").textContent = items.length;
+            document.getElementById("kpiActivePoints").textContent = items.filter((p) => p.status === "نشط").length;
+            document.getElementById("kpiBusyPoints").textContent = items.filter((p) => p.status === "مزدحم").length;
+            document.getElementById("kpiClosedPoints").textContent = items.filter((p) => p.status === "مغلق").length;
+        }
+
+        function renderPoints(items) {
+            if (!items.length) {
+                tbody.innerHTML = `<tr><td colspan="6">لا توجد نقاط تفتيش مسجلة</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = items.map((p, idx) => {
+                const statusClass = p.status === "مغلق" ? "danger" : (p.status === "مزدحم" ? "busy" : "active");
+                return `
+                    <tr>
+                        <td>${idx + 1}</td>
+                        <td>${p.name || "-"}</td>
+                        <td>${p.location || "-"}</td>
+                        <td class="${statusClass}">${p.status || "-"}</td>
+                        <td>${p.traffic_level || "-"}</td>
+                        <td>${p.officer_in_charge || "-"}</td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        async function loadInspectionPoints() {
+            const res = await fetch(API_INSPECTIONS, { credentials: "include" });
+            if (res.status === 401) {
+                window.location.href = "/login";
+                return;
+            }
+            if (!res.ok) {
+                tbody.innerHTML = `<tr><td colspan="6">تعذر تحميل نقاط التفتيش</td></tr>`;
+                return;
+            }
+            pointsCache = await res.json();
+            updateKpis(pointsCache);
+            renderPoints(pointsCache);
+        }
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const payload = {
+                name: document.getElementById("pointName").value.trim(),
+                location: document.getElementById("pointLocation").value.trim(),
+                status: document.getElementById("pointStatus").value,
+                traffic_level: document.getElementById("pointTraffic").value,
+                officer_in_charge: document.getElementById("pointOfficer").value.trim() || null,
+            };
+
+            const res = await fetch(API_INSPECTIONS, {
+                method: "POST",
+                credentials: "include",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload),
+            });
+
+            if (res.status === 401) {
+                window.location.href = "/login";
+                return;
+            }
+            if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                alert(err.detail || "تعذر إضافة نقطة التفتيش");
+                return;
+            }
+
+            form.reset();
+            modal.style.display = "none";
+            await loadInspectionPoints();
+        });
+
+        searchInput.addEventListener("input", (e) => {
+            const q = e.target.value.trim().toLowerCase();
+            const filtered = pointsCache.filter((p) =>
+                [p.name, p.location, p.status, p.traffic_level, p.officer_in_charge]
+                    .filter(Boolean)
+                    .some((v) => String(v).toLowerCase().includes(q))
+            );
+            renderPoints(filtered);
+        });
+
+        document.getElementById("openInspectionModalBtn").addEventListener("click", () => {
+            modal.style.display = "flex";
+        });
+        document.getElementById("closeInspectionModalBtn").addEventListener("click", () => {
+            modal.style.display = "none";
+        });
+        document.addEventListener("DOMContentLoaded", loadInspectionPoints);
+    </script>
 </body>
-
 </html>
-
-
-
-
