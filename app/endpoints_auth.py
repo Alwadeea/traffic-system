@@ -515,4 +515,4 @@ def health_check(db: Session = Depends(get_db)):
         return {
             "status": "healthy",
             "database": "connected",
-            "version": "1.0".
+            "version": "1.0". }
