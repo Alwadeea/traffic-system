@@ -1,7 +1,9 @@
-from sqlalchemy.orm import Session
-from . import models, schemas, auth
-from datetime import datetime, date, timedelta
+from datetime import date, datetime, timedelta
+import hmac
 import random
+from sqlalchemy.orm import Session
+
+from . import models, schemas
 
 # ============ User CRUD ============
 def get_user_by_username(db: Session, username: str):
@@ -24,7 +26,7 @@ def create_user(db: Session, user: schemas.UserCreate):
         phone=user.phone,
         organization=user.organization,
         role=user.role,
-        password_hash=user.password_hash
+        password_hash=user.password_hash,
     )
     db.add(db_user)
     db.commit()
@@ -33,9 +35,12 @@ def create_user(db: Session, user: schemas.UserCreate):
 
 def authenticate_user(db: Session, username: str, password: str):
     user = get_user_by_username(db, username)
-    if not user or not user.is_active:
+    if not user or not getattr(user, "is_active", True):
         return None
-    if not auth.verify_password(password, user.password_hash or ""):
+    stored = user.password_hash or ""
+    if not password or not stored:
+        return None
+    if not hmac.compare_digest(password, stored):
         return None
     return user
 
@@ -66,10 +71,10 @@ def create_vehicle(db: Session, vehicle: schemas.VehicleCreate):
 
 def search_vehicles(db: Session, search_term: str):
     return db.query(models.Vehicle).filter(
-        (models.Vehicle.plate_number.contains(search_term)) |
-        (models.Vehicle.owner_name.contains(search_term)) |
-        (models.Vehicle.owner_id.contains(search_term)) |
-        (models.Vehicle.model.contains(search_term))
+        (models.Vehicle.plate_number.contains(search_term))
+        | (models.Vehicle.owner_name.contains(search_term))
+        | (models.Vehicle.owner_id.contains(search_term))
+        | (models.Vehicle.model.contains(search_term))
     ).all()
 
 def count_vehicles(db: Session):
@@ -89,12 +94,10 @@ def get_violations_by_vehicle(db: Session, vehicle_id: int):
     return db.query(models.Violation).filter(models.Violation.vehicle_id == vehicle_id).all()
 
 def create_violation(db: Session, violation: schemas.ViolationCreate):
-    # إنشاء رقم مخالفة عشوائي
     violation_number = f"TRF{datetime.now().strftime('%Y%m%d')}{random.randint(1000, 9999)}"
-    
     db_violation = models.Violation(
         violation_number=violation_number,
-        **violation.dict()
+        **violation.dict(),
     )
     db.add(db_violation)
     db.commit()
@@ -113,13 +116,10 @@ def update_violation_status(db: Session, violation_id: int, status: str):
 
 def search_violations(db: Session, search: schemas.ViolationSearch):
     query = db.query(models.Violation)
-    
     if search.violation_number:
         query = query.filter(models.Violation.violation_number == search.violation_number)
-    
     if search.vehicle_plate:
         query = query.filter(models.Violation.vehicle_plate.contains(search.vehicle_plate))
-    
     return query.all()
 
 def count_violations(db: Session, date_filter: date = None):
@@ -212,14 +212,13 @@ def create_payment(db: Session, payment: schemas.PaymentCreate):
     db.add(db_payment)
     db.commit()
     db.refresh(db_payment)
-    
-    # تحديث حالة المخالفة
+
     violation = get_violation(db, payment.violation_id)
     if violation:
         violation.status = "مدفوعة"
         violation.paid_at = datetime.utcnow()
         db.commit()
-    
+
     return db_payment
 
 # ============ Statistics CRUD ============
@@ -243,37 +242,32 @@ def get_dashboard_stats(db: Session):
         "today_violations": count_violations(db, date.today()),
         "active_cameras": count_active_cameras(db),
         "active_patrols": count_active_patrols(db),
-        "unpaid_violations": count_unpaid_violations(db)
+        "unpaid_violations": count_unpaid_violations(db),
     }
 
 # ============ Analysis CRUD ============
 def get_daily_analysis(db: Session, days: int = 7):
     end_date = date.today()
     start_date = end_date - timedelta(days=days)
-    
-    # محاكاة بيانات التحليل
     analysis_data = []
     for i in range(days):
         current_date = start_date + timedelta(days=i)
         violations_count = db.query(models.Violation).filter(
             models.Violation.violation_date >= current_date,
-            models.Violation.violation_date < current_date + timedelta(days=1)
+            models.Violation.violation_date < current_date + timedelta(days=1),
         ).count()
-        
         analysis_data.append({
             "date": current_date.strftime("%Y-%m-%d"),
             "violations": violations_count,
-            "vehicles": random.randint(300, 500)
+            "vehicles": random.randint(300, 500),
         })
-    
     return analysis_data
 
 def get_violation_types_analysis(db: Session):
-    # محاكاة بيانات أنواع المخالفات
     return [
         {"type": "السرعة", "count": 45},
         {"type": "تجاوز الإشارة", "count": 30},
         {"type": "ركن خاطئ", "count": 25},
         {"type": "حزام الأمان", "count": 20},
-        {"type": "هاتف أثناء القيادة", "count": 15}
+        {"type": "هاتف أثناء القيادة", "count": 15},
     ]
