@@ -8,7 +8,6 @@ from fastapi import Cookie, Depends, HTTPException, Request, status
 from jose import JWTError, jwt
 from sqlalchemy.orm import Session
 
-from . import crud, schemas
 from .database import get_db
 
 load_dotenv()
@@ -50,6 +49,8 @@ async def get_current_user(
     access_token: Optional[str] = Cookie(default=None),
     db: Session = Depends(get_db),
 ):
+    from . import crud, schemas
+
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Could not validate credentials",
@@ -75,13 +76,13 @@ async def get_current_user(
     return user
 
 
-async def get_current_active_user(current_user: schemas.User = Depends(get_current_user)):
+async def get_current_active_user(current_user=Depends(get_current_user)):
     if not current_user.is_active:
         raise HTTPException(status_code=400, detail="Inactive user")
     return current_user
 
 
-def verify_permission(user: schemas.User, required_role: str):
+def verify_permission(user, required_role: str):
     user_role = (user.role or "").lower()
     if user_role != (required_role or "").lower() and user_role != "admin":
         raise HTTPException(
