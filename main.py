@@ -298,6 +298,7 @@ HTML_REDIRECTS = {
     "/adddadm.html": "/add-admin",
     "/patrols.html": "/patrols",
     "/bases.html": "/payment",
+    "/posss.html": "/",
 }
 
 @app.get("/{html_page}.html")
