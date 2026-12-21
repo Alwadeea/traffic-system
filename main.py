@@ -278,7 +278,32 @@ async def payment_page(request: Request):
             "current_year": datetime.now().year,
         },
     )
+# ============ مسارات توافق لروابط .html القديمة ============
+HTML_REDIRECTS = {
+    "/index.html": "/dashboard",
+    "/camera.html": "/cameras",
+    "/cars.html": "/vehicles",
+    "/add-vehicle.html": "/add-vehicle",
+    "/violations.html": "/violations",
+    "/analysis.html": "/analysis",
+    "/user.html": "/users",
+    "/fills.html": "/files",
+    "/inspection.html": "/inspection",
+    "/statistics.html": "/statistics",
+    "/map.html": "/map",
+    "/prediction.html": "/prediction",
+    "/stting.html": "/settings",
+    "/adddadm.html": "/add-admin",
+    "/patrols.html": "/patrols",
+    "/bases.html": "/payment",
+}
 
+@app.get("/{html_page}.html")
+async def redirect_html_pages(html_page: str):
+    target = HTML_REDIRECTS.get(f"/{html_page}.html")
+    if target:
+        return RedirectResponse(url=target, status_code=307)
+    return JSONResponse(status_code=404, content={"detail": "Not Found"})
 # ============ API للملفات الثابتة ============
 
 @app.get("/api/config")
