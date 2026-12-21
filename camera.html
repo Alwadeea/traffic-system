@@ -12,8 +12,15 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- الأنماط -->
     <link rel="stylesheet" href="/static/camera.css">
-     <link rel="stylesheet" href="/static/add-vehicle.css">
-        <link rel="stylesheet" href="/static/active.css">
+    <link rel="stylesheet" href="/static/add-vehicle.css">
+    <link rel="stylesheet" href="/static/active.css">
+    <style>
+        .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; z-index: 1000; }
+        .modal-box { background: #fff; padding: 22px; border-radius: 12px; width: 100%; max-width: 440px; }
+        .form-row { margin-bottom: 12px; display: flex; flex-direction: column; gap: 4px; }
+        .form-row input, .form-row select { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    </style>
 </head>
 <body>
     <!-- ============ SIDEBAR ============ -->
@@ -21,112 +28,37 @@
         <div class="sidebar-header">
             <div class="logo">
                 <div class="logo-icon">
-                  <img src="images.png" >
+                    <img src="/static/images.png" alt="إدارة المرور">
                 </div>
                 <div class="logo-text">
                     <h2>إدارة المرور</h2>
                     <p>النظام الذكي</p>
                 </div>
             </div>
-            <button class="sidebar-toggle" id="sidebarToggle">
+            <button class="sidebar-toggle" id="sidebarToggle" type="button">
                 <i class="fas fa-chevron-right"></i>
             </button>
         </div>
-        
-     
-        
+
         <nav class="sidebar-menu">
             <ul>
-                <li>
-                    <a href="posss.html">
-                        <i class="fas fa-home"></i>
-                        <span class="menu-text">الرئيسية</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="index.html">
-                        <i class="fas fa-tachometer-alt"></i>
-                        <pan class="menu-text">لوحة التحكم</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="cars.html">
-                        <i class="fas fa-car"></i>
-                        <span class="menu-text">المركبات</span>
-                        <span class="menu-badge">12</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="add-vehicle.html">
-                        <i class="fas fa-plus-circle"></i>
-                        <span class="menu-text">تسجيل مركبة</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="violations.html">
-                        <i class="fas fa-exclamation-triangle"></i>
-                        <span class="menu-text">المخالفات</span>
-                        <span class="menu-badge">8</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="analysis.html">
-                        <i class="fas fa-chart-bar"></i>
-                        <span class="menu-text">تحليلات البيانات</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="user.html">
-                        <i class="fas fa-users"></i>
-                        <span class="menu-text">المستخدمين</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="fills.html">
-                        <i class="fas fa-folder"></i>
-                        <span class="menu-text">إدارة الملفات</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="inspection.html">
-                        <i class="fas fa-map-marker-alt"></i>
-                        <span class="menu-text">نقاط التفتيش</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="statistic.html">
-                        <i class="fas fa-chart-line"></i>
-                        <span class="menu-text">الإحصائيات</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="map.html">
-                        <i class="fas fa-map-marked-alt"></i>
-                        <span class="menu-text">الخرائط</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="prediction.html">
-                        <i class="fas fa-crystal-ball"></i>
-                        <span class="menu-text">التنبؤات</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="stting.html">
-                        <i class="fas fa-cog"></i>
-                        <span class="menu-text">الإعدادات</span>
-                    </a>
-                </li>
-                <li class="active">
-                    <a href="camera.html">
-                        <i class="fas fa-video"></i>
-                        <span class="menu-text">كاميرات المراقبة</span>
-                        <span class="menu-badge active">6</span>
-                    </a>
-                </li>
+                <li><a href="/"><i class="fas fa-home"></i><span class="menu-text">الرئيسية</span></a></li>
+                <li><a href="/dashboard"><i class="fas fa-tachometer-alt"></i><span class="menu-text">لوحة التحكم</span></a></li>
+                <li><a href="/vehicles"><i class="fas fa-car"></i><span class="menu-text">المركبات</span></a></li>
+                <li><a href="/add-vehicle"><i class="fas fa-plus-circle"></i><span class="menu-text">تسجيل مركبة</span></a></li>
+                <li><a href="/violations"><i class="fas fa-exclamation-triangle"></i><span class="menu-text">المخالفات</span></a></li>
+                <li><a href="/analysis"><i class="fas fa-chart-bar"></i><span class="menu-text">تحليلات البيانات</span></a></li>
+                <li><a href="/users"><i class="fas fa-users"></i><span class="menu-text">المستخدمين</span></a></li>
+                <li><a href="/files"><i class="fas fa-folder"></i><span class="menu-text">إدارة الملفات</span></a></li>
+                <li><a href="/inspection"><i class="fas fa-map-marker-alt"></i><span class="menu-text">نقاط التفتيش</span></a></li>
+                <li><a href="/statistics"><i class="fas fa-chart-line"></i><span class="menu-text">الإحصائيات</span></a></li>
+                <li><a href="/map"><i class="fas fa-map-marked-alt"></i><span class="menu-text">الخرائط</span></a></li>
+                <li><a href="/prediction"><i class="fas fa-crystal-ball"></i><span class="menu-text">التنبؤات</span></a></li>
+                <li><a href="/settings"><i class="fas fa-cog"></i><span class="menu-text">الإعدادات</span></a></li>
+                <li class="active"><a href="/cameras"><i class="fas fa-video"></i><span class="menu-text">كاميرات المراقبة</span></a></li>
             </ul>
         </nav>
-        
+
         <div class="sidebar-footer">
             <div class="system-status">
                 <div class="status-info">
@@ -136,25 +68,16 @@
                         <p class="status-text online">يعمل بكفاءة</p>
                     </div>
                 </div>
-                <div class="status-indicator">
-                    <div class="progress-ring">
-                        <svg width="40" height="40">
-                            <circle class="progress-ring-circle" cx="20" cy="20" r="18" stroke-width="3" fill="transparent"/>
-                        </svg>
-                        <span>92%</span>
-                    </div>
-                </div>
             </div>
-            <a href="logout.html" class="logout-btn">
+            <a href="/logout" class="logout-btn">
                 <i class="fas fa-sign-out-alt"></i>
-              <a href="login.html">  <span>تسجيل الخروج</span></a>
+                <span>تسجيل الخروج</span>
             </a>
         </div>
     </aside>
-    
+
     <!-- ============ MAIN CONTENT ============ -->
     <main class="main-content">
-        <!-- NAVBAR -->
         <nav class="navbar">
             <div class="navbar-left">
                 <div class="breadcrumb">
@@ -164,315 +87,234 @@
                 </div>
                 <div class="current-date">
                     <i class="fas fa-calendar-alt"></i>
-                    <span id="currentDate">مارس 2029</span>
+                    <span id="currentDate">ديسمبر 2026</span>
                 </div>
             </div>
-            
+
             <div class="navbar-right">
                 <div class="search-container">
                     <i class="fas fa-search"></i>
-                    <input type="text" placeholder="ابحث في الكاميرات...">
+                    <input type="text" id="cameraSearch" placeholder="ابحث في الكاميرات...">
                 </div>
                 <div class="navbar-actions">
-                    <button class="notification-btn">
-                        <i class="fas fa-bell"></i>
-                        <span class="notification-count">3</span>
-                    </button>
-                    <button class="theme-toggle">
-                        <i class="fas fa-moon"></i>
-                    </button>
-                    <button class="fullscreen-btn">
-                        <i class="fas fa-expand"></i>
-                    </button>
+                    <button class="notification-btn" type="button"><i class="fas fa-bell"></i></button>
+                    <button class="theme-toggle" type="button"><i class="fas fa-moon"></i></button>
+                    <button class="fullscreen-btn" type="button"><i class="fas fa-expand"></i></button>
                 </div>
             </div>
         </nav>
 
-        <!-- CONTENT -->
         <section class="cameras-page">
-            <!-- Header -->
             <div class="page-header">
                 <div class="header-title">
-                    <h1>
-                        <i class="fas fa-video"></i>
-                        كاميرات المراقبة الذكية
-                    </h1>
+                    <h1><i class="fas fa-video"></i> كاميرات المراقبة الذكية</h1>
                     <p>مراقبة حية وتحليل ذكي لحركة المرور</p>
                 </div>
                 <div class="header-actions">
-                    <button class="action-btn ai-btn">
-                        <i class="fas fa-brain"></i>
-                        <span>AI Vision</span>
-                    </button>
-                    <button class="action-btn link-btn">
-                        <i class="fas fa-link"></i>
-                        <span>ربط بالمرور</span>
-                    </button>
-                    <button class="action-btn link-btn">
-                        <i class="fas fa-traffic-light"></i>
-                        <span>ربط بنقاط التفتيش</span>
-                    </button>
-                    <button class="action-btn add-btn">
+                    <button class="action-btn add-btn" id="openCameraModalBtn" type="button">
                         <i class="fas fa-plus"></i>
                         <span>إضافة كاميرا</span>
                     </button>
                 </div>
             </div>
-            
+
             <!-- KPIs -->
             <div class="camera-kpis">
                 <div class="kpi-card">
-                    <div class="kpi-icon">
-                        <i class="fas fa-video"></i>
-                    </div>
+                    <div class="kpi-icon"><i class="fas fa-video"></i></div>
                     <div class="kpi-content">
                         <h3>إجمالي الكاميرات</h3>
-                        <div class="kpi-value" data-target="128">0</div>
+                        <div class="kpi-value" id="kpiTotalCams">0</div>
                     </div>
                 </div>
-                
                 <div class="kpi-card active">
-                    <div class="kpi-icon">
-                        <i class="fas fa-check-circle"></i>
-                    </div>
+                    <div class="kpi-icon"><i class="fas fa-check-circle"></i></div>
                     <div class="kpi-content">
                         <h3>كاميرات نشطة</h3>
-                        <div class="kpi-value" data-target="112">0</div>
+                        <div class="kpi-value" id="kpiActiveCams">0</div>
                     </div>
                 </div>
-                
                 <div class="kpi-card warning">
-                    <div class="kpi-icon">
-                        <i class="fas fa-eye"></i>
-                    </div>
+                    <div class="kpi-icon"><i class="fas fa-tools"></i></div>
                     <div class="kpi-content">
-                        <h3>تحت المراقبة</h3>
-                        <div class="kpi-value" data-target="10">0</div>
+                        <h3>تحت الصيانة</h3>
+                        <div class="kpi-value" id="kpiMaintenanceCams">0</div>
                     </div>
                 </div>
-                
                 <div class="kpi-card danger">
-                    <div class="kpi-icon">
-                        <i class="fas fa-exclamation-triangle"></i>
-                    </div>
+                    <div class="kpi-icon"><i class="fas fa-video-slash"></i></div>
                     <div class="kpi-content">
-                        <h3>إنذارات مباشرة</h3>
-                        <div class="kpi-value" data-target="6">0</div>
+                        <h3>غير متصلة</h3>
+                        <div class="kpi-value" id="kpiOfflineCams">0</div>
                     </div>
                 </div>
             </div>
-            
+
             <!-- Live Cameras Grid -->
-            <div class="cameras-grid">
-                <div class="camera-card danger">
-                    <div class="camera-header">
-                        <div class="camera-title">
-                            <i class="fas fa-map-marker-alt"></i>
-                            <h3>تقاطع الكبري</h3>
-                        </div>
-                        <div class="camera-status">
-                            <span class="status-badge live">
-                                <i class="fas fa-circle"></i>
-                                LIVE
-                            </span>
-                        </div>
-                    </div>
-                    
-                    <div class="camera-feed">
-                        <div class="feed-placeholder">
-                            <div class="scan-line"></div>
-                            <i class="fas fa-video"></i>
-                            <p>بث مباشر</p>
-                            <div class="traffic-indicator">
-                                <i class="fas fa-car"></i>
-                                <span>ازدحام عالي</span>
-                            </div>
-                        </div>
-                        <div class="feed-stats">
-                            <div class="stat">
-                                <i class="fas fa-car"></i>
-                                <span>150+ مركبة/ساعة</span>
-                            </div>
-                            <div class="stat">
-                                <i class="fas fa-clock"></i>
-                                <span>مباشر الآن</span>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="camera-actions">
-                        <button class="action-btn">
-                            <i class="fas fa-location-arrow"></i>
-                            <span>إرسال الموقع</span>
-                        </button>
-                        <button class="action-btn">
-                            <i class="fas fa-car"></i>
-                            <span>إرسال دورية</span>
-                        </button>
-                        <button class="action-btn">
-                            <i class="fas fa-search-plus"></i>
-                            <span>تكبير</span>
-                        </button>
-                    </div>
-                </div>
-                
-                <div class="camera-card warning">
-                    <div class="camera-header">
-                        <div class="camera-title">
-                            <i class="fas fa-map-marker-alt"></i>
-                            <h3>طريق المطار</h3>
-                        </div>
-                        <div class="camera-status">
-                            <span class="status-badge live">
-                                <i class="fas fa-circle"></i>
-                                LIVE
-                            </span>
-                        </div>
-                    </div>
-                    
-                    <div class="camera-feed">
-                        <div class="feed-placeholder">
-                            <i class="fas fa-video"></i>
-                            <p>بث مباشر</p>
-                            <div class="traffic-indicator">
-                                <i class="fas fa-car"></i>
-                                <span>حركة متوسطة</span>
-                            </div>
-                        </div>
-                        <div class="feed-stats">
-                            <div class="stat">
-                                <i class="fas fa-car"></i>
-                                <span>85 مركبة/ساعة</span>
-                            </div>
-                            <div class="stat">
-                                <i class="fas fa-clock"></i>
-                                <span>مباشر الآن</span>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="camera-actions">
-                        <button class="action-btn">
-                            <i class="fas fa-location-arrow"></i>
-                            <span>إرسال الموقع</span>
-                        </button>
-                        <button class="action-btn">
-                            <i class="fas fa-traffic-light"></i>
-                            <span>ربط نقطة تفتيش</span>
-                        </button>
-                    </div>
-                </div>
-                
-                <div class="camera-card">
-                    <div class="camera-header">
-                        <div class="camera-title">
-                            <i class="fas fa-map-marker-alt"></i>
-                            <h3>شارع النيل</h3>
-                        </div>
-                        <div class="camera-status">
-                            <span class="status-badge offline">
-                                <i class="fas fa-circle"></i>
-                                OFFLINE
-                            </span>
-                        </div>
-                    </div>
-                    
-                    <div class="camera-feed offline">
-                        <div class="feed-placeholder">
-                            <i class="fas fa-video-slash"></i>
-                            <p>الكاميرا غير متصلة</p>
-                            <div class="error-message">
-                                <i class="fas fa-exclamation-circle"></i>
-                                <span>خطأ في الاتصال</span>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="camera-actions">
-                        <button class="action-btn">
-                            <i class="fas fa-redo"></i>
-                            <span>إعادة تشغيل</span>
-                        </button>
-                        <button class="action-btn">
-                            <i class="fas fa-tools"></i>
-                            <span>إصلاح</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- AI Insights -->
-            <div class="ai-panel">
-                <div class="ai-header">
-                    <div class="ai-title">
-                        <i class="fas fa-robot"></i>
-                        <h2>تحليلات الكاميرات الذكية</h2>
-                    </div>
-                    <div class="ai-update">
-                        <span>آخر تحديث: قبل 5 دقائق</span>
-                        <button class="refresh-btn">
-                            <i class="fas fa-sync-alt"></i>
-                        </button>
-                    </div>
-                </div>
-                
-                <div class="ai-insights">
-                    <div class="insight-item">
-                        <div class="insight-icon danger">
-                            <i class="fas fa-exclamation-triangle"></i>
-                        </div>
-                        <div class="insight-content">
-                            <h4>رصد ازدحام غير طبيعي</h4>
-                            <p>رصد ازدحام غير طبيعي عند تقاطع الكبري، زيادة بنسبة 45% عن المعدل المعتاد</p>
-                            <span class="insight-time">منذ 10 دقائق</span>
-                        </div>
-                    </div>
-                    
-                    <div class="insight-item">
-                        <div class="insight-icon warning">
-                            <i class="fas fa-chart-line"></i>
-                        </div>
-                        <div class="insight-content">
-                            <h4>احتمالية مخالفة سرعة</h4>
-                            <p>احتمالية حدوث مخالفات سرعة خلال 30 دقيقة بناءً على تحليل أنماط الحركة</p>
-                            <span class="insight-time">تنبؤ للـ 30 دقيقة القادمة</span>
-                        </div>
-                    </div>
-                    
-                    <div class="insight-item">
-                        <div class="insight-icon success">
-                            <i class="fas fa-lightbulb"></i>
-                        </div>
-                        <div class="insight-content">
-                            <h4>اقتراح تفعيل نقطة تفتيش</h4>
-                            <p>اقتراح تفعيل نقطة تفتيش قريبة للتحكم في تدفق المرور وتقليل الازدحام</p>
-                            <span class="insight-time">توصية فورية</span>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="ai-actions">
-                    <button class="action-btn primary">
-                        <i class="fas fa-check"></i>
-                        <span>تنفيذ التوصيات</span>
-                    </button>
-                    <button class="action-btn">
-                        <i class="fas fa-share"></i>
-                        <span>مشاركة</span>
-                    </button>
-                    <button class="action-btn">
-                        <i class="fas fa-download"></i>
-                        <span>تحميل التقرير</span>
-                    </button>
-                </div>
+            <div class="cameras-grid" id="camerasGrid">
+                <p>جاري تحميل الكاميرات...</p>
             </div>
         </section>
     </main>
 
-    <!-- JavaScript -->
-    <script src="camera.js"></script>
+    <!-- Add Camera Modal -->
+    <div class="modal-backdrop" id="cameraModal">
+        <div class="modal-box">
+            <h3>➕ إضافة كاميرا جديدة</h3>
+            <form id="cameraForm">
+                <div class="form-row">
+                    <label for="camName">اسم الكاميرا</label>
+                    <input type="text" id="camName" required>
+                </div>
+                <div class="form-row">
+                    <label for="camLocation">الموقع</label>
+                    <input type="text" id="camLocation" required>
+                </div>
+                <div class="form-row">
+                    <label for="camType">نوع الكاميرا</label>
+                    <input type="text" id="camType" placeholder="مثال: رادار / PTZ">
+                </div>
+                <div class="form-row">
+                    <label for="camIp">عنوان IP</label>
+                    <input type="text" id="camIp" placeholder="192.168.1.50">
+                </div>
+                <div class="form-row">
+                    <label for="camStatus">الحالة</label>
+                    <select id="camStatus">
+                        <option value="نشطة">نشطة</option>
+                        <option value="تحت الصيانة">تحت الصيانة</option>
+                        <option value="غير نشطة">غير نشطة</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="action-btn primary">حفظ</button>
+                    <button type="button" class="action-btn" id="closeCameraModalBtn">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_CAMERAS = "/api/cameras";
+        let camerasCache = [];
+
+        const grid = document.getElementById("camerasGrid");
+        const modal = document.getElementById("cameraModal");
+        const form = document.getElementById("cameraForm");
+        const searchInput = document.getElementById("cameraSearch");
+
+        function updateKpis(items) {
+            document.getElementById("kpiTotalCams").textContent = items.length;
+            document.getElementById("kpiActiveCams").textContent = items.filter((c) => c.status === "نشطة").length;
+            document.getElementById("kpiMaintenanceCams").textContent = items.filter((c) => c.status === "تحت الصيانة").length;
+            document.getElementById("kpiOfflineCams").textContent = items.filter((c) => c.status === "غير نشطة").length;
+        }
+
+        function renderCameras(items) {
+            if (!items.length) {
+                grid.innerHTML = "<p>لا توجد كاميرات مسجلة في قاعدة البيانات</p>";
+                return;
+            }
+
+            grid.innerHTML = items.map((cam) => {
+                const isActive = cam.status === "نشطة";
+                const cardClass = isActive ? "" : "warning";
+                const badgeClass = isActive ? "live" : "offline";
+                const badgeText = isActive ? "LIVE" : (cam.status || "OFFLINE");
+
+                return `
+                    <div class="camera-card ${cardClass}">
+                        <div class="camera-header">
+                            <div class="camera-title">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <h3>${cam.name || "كاميرا"}</h3>
+                            </div>
+                            <div class="camera-status">
+                                <span class="status-badge ${badgeClass}">
+                                    <i class="fas fa-circle"></i>
+                                    ${badgeText}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="camera-feed ${isActive ? "" : "offline"}">
+                            <div class="feed-placeholder">
+                                <i class="fas ${isActive ? "fa-video" : "fa-video-slash"}"></i>
+                                <p>${cam.location || "موقع غير محدد"}</p>
+                                <div class="traffic-indicator">
+                                    <span>${cam.camera_type || "عام"} • ${cam.ip_address || "بدون IP"}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        async function loadCameras() {
+            const res = await fetch(API_CAMERAS, { credentials: "include" });
+            if (res.status === 401) {
+                window.location.href = "/login";
+                return;
+            }
+            if (!res.ok) {
+                grid.innerHTML = "<p>تعذر تحميل الكاميرات</p>";
+                return;
+            }
+            camerasCache = await res.json();
+            updateKpis(camerasCache);
+            renderCameras(camerasCache);
+        }
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const payload = {
+                name: document.getElementById("camName").value.trim(),
+                location: document.getElementById("camLocation").value.trim(),
+                camera_type: document.getElementById("camType").value.trim() || null,
+                ip_address: document.getElementById("camIp").value.trim() || null,
+                status: document.getElementById("camStatus").value,
+            };
+
+            const res = await fetch(API_CAMERAS, {
+                method: "POST",
+                credentials: "include",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload),
+            });
+
+            if (res.status === 401) {
+                window.location.href = "/login";
+                return;
+            }
+            if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                alert(err.detail || "تعذر إضافة الكاميرا");
+                return;
+            }
+
+            form.reset();
+            modal.style.display = "none";
+            await loadCameras();
+        });
+
+        searchInput.addEventListener("input", (e) => {
+            const q = e.target.value.trim().toLowerCase();
+            const filtered = camerasCache.filter((c) =>
+                [c.name, c.location, c.camera_type, c.ip_address, c.status]
+                    .filter(Boolean)
+                    .some((v) => String(v).toLowerCase().includes(q))
+            );
+            renderCameras(filtered);
+        });
+
+        document.getElementById("openCameraModalBtn").addEventListener("click", () => {
+            modal.style.display = "flex";
+        });
+        document.getElementById("closeCameraModalBtn").addEventListener("click", () => {
+            modal.style.display = "none";
+        });
+        document.addEventListener("DOMContentLoaded", loadCameras);
+    </script>
 </body>
 </html>
-
-
-
