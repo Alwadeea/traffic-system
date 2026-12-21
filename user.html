@@ -2,25 +2,18 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>إدارة المستخدمين | آمنة</title>
     <link rel="stylesheet" href="/static/user.css">
     <link rel="stylesheet" href="/static/active.css">
     <script src="/static/active.js"></script>
     <style>
         .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 12px; flex-wrap: wrap; }
-        .toolbar input { flex: 1 1 260px; min-width: 220px; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 6px; }
         .btn-primary { padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer; background: #1d4ed8; color: #fff; }
-        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
-        .banner { display: none; padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; font-size: 14px; }
-        .banner.ok { display: block; background: #dcfce7; color: #166534; }
-        .banner.err { display: block; background: #fee2e2; color: #991b1b; }
-        .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); align-items: center; justify-content: center; z-index: 999; padding: 16px; }
+        .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); align-items: center; justify-content: center; z-index: 999; }
         .modal-box { background: #fff; padding: 20px; border-radius: 10px; width: 100%; max-width: 440px; }
         .form-row { margin-bottom: 12px; display: flex; flex-direction: column; gap: 4px; }
         .form-row input, .form-row select { padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; }
         .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
-        .meta-sub { display: block; font-size: 12px; color: #64748b; }
     </style>
 </head>
 <body>
@@ -30,14 +23,10 @@
     <h2>🚔 المرور الذكي</h2>
     <ul>
         <a href="/"><li>🏠 الرئيسية</li></a>
-        <a href="/dashboard"><li>📊 لوحة التحكم</li></a>
-        <a href="/vehicles"><li>🚗 المركبات</li></a>
         <a href="/users"><li class="active">👥 المستخدمين</li></a>
         <a href="/violations"><li>⚠️ المخالفات</li></a>
-        <a href="/cameras"><li>🎥 الكاميرات</li></a>
         <a href="/analysis"><li>📊 التحليلات</li></a>
         <a href="/settings"><li>⚙️ الإعدادات</li></a>
-        <a href="/logout"><li>🔐 تسجيل الخروج</li></a>
     </ul>
 </aside>
 
@@ -52,8 +41,6 @@
 
     <!-- CONTENT -->
     <section class="content">
-        <div id="userBanner" class="banner" role="status" aria-live="polite"></div>
-
         <div class="toolbar">
             <input type="text" id="userSearch" placeholder="🔍 ابحث بالاسم أو اسم المستخدم أو البريد...">
             <button type="button" class="btn-primary" id="openAddUserBtn">+ إضافة مستخدم</button>
@@ -78,7 +65,7 @@
 </div>
 
 <!-- ADD / EDIT USER MODAL -->
-<div class="modal-backdrop" id="userModal" role="dialog" aria-modal="true" aria-labelledby="userModalTitle">
+<div class="modal-backdrop" id="userModal">
     <div class="modal-box">
         <h3 id="userModalTitle">➕ إضافة مستخدم</h3>
         <form id="userForm">
@@ -114,11 +101,11 @@
             </div>
             <div class="form-row" id="passwordRow">
                 <label for="passwordInput">كلمة المرور</label>
-                <input type="password" id="passwordInput" minlength="6" autocomplete="new-password">
+                <input type="password" id="passwordInput">
             </div>
 
             <div class="modal-actions">
-                <button type="submit" class="btn-primary" id="saveUserBtn">حفظ</button>
+                <button type="submit" class="btn-primary">حفظ</button>
                 <button type="button" id="closeUserModalBtn">إلغاء</button>
             </div>
         </form>
@@ -133,36 +120,12 @@
     const modal = document.getElementById("userModal");
     const form = document.getElementById("userForm");
     const searchInput = document.getElementById("userSearch");
-    const banner = document.getElementById("userBanner");
-    const saveBtn = document.getElementById("saveUserBtn");
 
     const roleLabels = {
         admin: "مدير",
         supervisor: "مشرف",
         operator: "موظف",
     };
-
-    function escapeHtml(value) {
-        return String(value ?? "")
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;")
-            .replace(/'/g, "&#39;");
-    }
-
-    function showBanner(msg, isError = false) {
-        banner.textContent = msg;
-        banner.className = `banner ${isError ? "err" : "ok"}`;
-    }
-
-    function handleAuthRedirect(res) {
-        if (res.status === 401) {
-            window.location.href = "/login";
-            return true;
-        }
-        return false;
-    }
 
     function openUserModal(user = null) {
         form.reset();
@@ -181,7 +144,6 @@
         document.getElementById("passwordRow").style.display = user ? "none" : "flex";
 
         modal.style.display = "flex";
-        document.getElementById("fullNameInput").focus();
     }
 
     function closeUserModal() {
@@ -197,25 +159,18 @@
         tbody.innerHTML = rows.map((u) => {
             const active = Boolean(u.is_active);
             const roleText = roleLabels[u.role] || u.role || "-";
-            const displayName = escapeHtml(u.full_name || u.user_name || "-");
-            const subMeta = escapeHtml([u.user_name, u.email].filter(Boolean).join(" • "));
-            const lastLogin = u.last_login ? escapeHtml(new Date(u.last_login).toLocaleString("ar-SA")) : "—";
-
             return `
-                <tr data-role="${escapeHtml(u.role || "")}">
-                    <td>
-                        <span>${displayName}</span>
-                        ${subMeta ? `<span class="meta-sub">${subMeta}</span>` : ""}
-                    </td>
-                    <td>${escapeHtml(roleText)}</td>
+                <tr data-role="${u.role || ""}">
+                    <td>${u.full_name || u.user_name || "-"}</td>
+                    <td>${roleText}</td>
                     <td class="${active ? "active" : "locked"}">${active ? "نشط" : "موقوف"}</td>
-                    <td>${lastLogin}</td>
+                    <td>${u.last_login ? new Date(u.last_login).toLocaleString("ar-SA") : "—"}</td>
                     <td>
-                        <button type="button" class="edit" title="تعديل" onclick="editUser(${Number(u.id)})">✏️</button>
-                        <button type="button" class="${active ? "lock" : "unlock"}" title="${active ? "إيقاف" : "تفعيل"}" onclick="toggleUserStatus(${Number(u.id)}, ${!active})">
+                        <button type="button" class="edit" title="تعديل" onclick="editUser(${u.id})">✏️</button>
+                        <button type="button" class="${active ? "lock" : "unlock"}" title="${active ? "إيقاف" : "تفعيل"}" onclick="toggleUserStatus(${u.id}, ${!active})">
                             ${active ? "🔒" : "🔓"}
                         </button>
-                        <button type="button" class="delete" title="حذف" onclick="deleteUser(${Number(u.id)})">🗑️</button>
+                        <button type="button" class="delete" title="حذف" onclick="deleteUser(${u.id})">🗑️</button>
                     </td>
                 </tr>
             `;
@@ -223,81 +178,51 @@
     }
 
     async function loadUsers() {
-        try {
-            const res = await fetch(API_USERS, { credentials: "include" });
-            if (handleAuthRedirect(res)) return;
-            const data = await res.json().catch(() => null);
-            if (!res.ok) {
-                showBanner(data?.detail || "تعذر تحميل المستخدمين", true);
-                tbody.innerHTML = `<tr><td colspan="5">تعذر تحميل المستخدمين</td></tr>`;
-                return;
-            }
-            usersCache = Array.isArray(data) ? data : (data?.items || []);
-            applyUserSearch();
-        } catch (err) {
-            showBanner(`خطأ في الاتصال: ${err.message}`, true);
-            tbody.innerHTML = `<tr><td colspan="5">تعذر الاتصال بـ /api/users</td></tr>`;
-        }
-    }
-
-    function applyUserSearch() {
-        const q = searchInput.value.trim().toLowerCase();
-        if (!q) {
-            renderUsers(usersCache);
+        const res = await fetch(API_USERS, { credentials: "include" });
+        if (res.status === 401) {
+            window.location.href = "/login";
             return;
         }
-        const filtered = usersCache.filter((u) =>
-            [u.full_name, u.user_name, u.email, u.role]
-                .filter(Boolean)
-                .some((v) => String(v).toLowerCase().includes(q))
-        );
-        renderUsers(filtered);
+        if (!res.ok) {
+            tbody.innerHTML = `<tr><td colspan="5">تعذر تحميل المستخدمين</td></tr>`;
+            return;
+        }
+        usersCache = await res.json();
+        renderUsers(usersCache);
     }
 
     function editUser(id) {
-        const target = usersCache.find((u) => Number(u.id) === Number(id));
+        const target = usersCache.find((u) => u.id === id);
         if (target) openUserModal(target);
     }
 
     async function toggleUserStatus(id, nextActive) {
-        try {
-            const res = await fetch(`${API_USERS}/${id}`, {
-                method: "PATCH",
-                credentials: "include",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ is_active: nextActive }),
-            });
-            if (handleAuthRedirect(res)) return;
+        const res = await fetch(`${API_USERS}/${id}`, {
+            method: "PATCH",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ is_active: nextActive }),
+        });
+        if (!res.ok) {
             const err = await res.json().catch(() => ({}));
-            if (!res.ok) {
-                showBanner(err.detail || "تعذر تحديث الحالة", true);
-                return;
-            }
-            showBanner(nextActive ? "تم تفعيل حساب المستخدم." : "تم إيقاف حساب المستخدم.");
-            await loadUsers();
-        } catch (err) {
-            showBanner(`تعذر تحديث الحالة: ${err.message}`, true);
+            alert(err.detail || "تعذر تحديث الحالة");
+            return;
         }
+        await loadUsers();
     }
 
     async function deleteUser(id) {
         if (!confirm("هل أنت متأكد من حذف هذا المستخدم؟")) return;
-        try {
-            const res = await fetch(`${API_USERS}/${id}`, {
-                method: "DELETE",
-                credentials: "include",
-            });
-            if (handleAuthRedirect(res)) return;
+        const res = await fetch(`${API_USERS}/${id}`, {
+            method: "DELETE",
+            credentials: "include",
+        });
+        if (!res.ok) {
             const err = await res.json().catch(() => ({}));
-            if (!res.ok) {
-                showBanner(err.detail || "تعذر حذف المستخدم", true);
-                return;
-            }
-            showBanner("تم حذف المستخدم بنجاح.");
-            await loadUsers();
-        } catch (err) {
-            showBanner(`تعذر حذف المستخدم: ${err.message}`, true);
+            alert(err.detail || "تعذر حذف المستخدم");
+            return;
         }
+        await loadUsers();
     }
 
     form.addEventListener("submit", async (e) => {
@@ -318,39 +243,35 @@
             payload.is_active = true;
         }
 
-        saveBtn.disabled = true;
-        try {
-            const res = await fetch(id ? `${API_USERS}/${id}` : API_USERS, {
-                method: id ? "PATCH" : "POST",
-                credentials: "include",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(payload),
-            });
-            if (handleAuthRedirect(res)) return;
+        const res = await fetch(id ? `${API_USERS}/${id}` : API_USERS, {
+            method: id ? "PATCH" : "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+        });
+
+        if (!res.ok) {
             const err = await res.json().catch(() => ({}));
-            if (!res.ok) {
-                showBanner(err.detail || "فشل حفظ بيانات المستخدم", true);
-                return;
-            }
-            closeUserModal();
-            showBanner(id ? "تم تحديث بيانات المستخدم." : "تمت إضافة المستخدم بنجاح.");
-            await loadUsers();
-        } catch (err) {
-            showBanner(`فشل حفظ البيانات: ${err.message}`, true);
-        } finally {
-            saveBtn.disabled = false;
+            alert(err.detail || "فشل حفظ بيانات المستخدم");
+            return;
         }
+
+        closeUserModal();
+        await loadUsers();
     });
 
-    searchInput.addEventListener("input", applyUserSearch);
+    searchInput.addEventListener("input", (e) => {
+        const q = e.target.value.trim().toLowerCase();
+        const filtered = usersCache.filter((u) =>
+            [u.full_name, u.user_name, u.email, u.role]
+                .filter(Boolean)
+                .some((v) => String(v).toLowerCase().includes(q))
+        );
+        renderUsers(filtered);
+    });
+
     document.getElementById("openAddUserBtn").addEventListener("click", () => openUserModal());
     document.getElementById("closeUserModalBtn").addEventListener("click", closeUserModal);
-    modal.addEventListener("click", (e) => {
-        if (e.target === modal) closeUserModal();
-    });
-    document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && modal.style.display === "flex") closeUserModal();
-    });
     document.addEventListener("DOMContentLoaded", loadUsers);
 </script>
 </body>
