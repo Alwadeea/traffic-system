@@ -1,12 +1,32 @@
-.<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>نظام المرور الذكي</title>
     <link rel="stylesheet" href="/static/posss.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="/static/active.css">
-      <script src="/static/active.js"></script>
+    <script src="/static/active.js"></script>
+    <style>
+        .mini-kpis {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        .mini-kpi {
+            background: #fff;
+            border-radius: 10px;
+            padding: 14px 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+        .mini-kpi strong {
+            display: block;
+            font-size: 1.5rem;
+            margin-top: 6px;
+        }
+    </style>
 </head>
 
 <body>
@@ -14,28 +34,28 @@
     <!-- ============ SIDEBAR ============ -->
     <aside class="sidebar">
         <div class="logo">
-            <img src="images.png" class="logo-img">
+            <img src="/static/images.png" alt="إدارة المرور" class="logo-img">
             <span class="logo-text">إدارة المرور</span>
         </div>
 
         <ul class="menu">
-            <li ><a href="posss.html" class="active"><i>🏠</i><span>الرئيسية</span></a></li>
-            <li><a href="index.html"><i>📊</i><span>لوحة التحكم</span></a></li>
-            <li><a href="cars.html"><i>🚗</i><span>المركبات</span></a></li>
-            <li><a href="add-vehicle.html"><i>📄</i><span>تسجيل مركبة جديدة</span></a></li>
-            <li><a href="violations.html"><i>⚠️</i><span>المخالفات</span></a></li>
-            <li><a href="analysis.html"><i>📊</i><span>تحليلات البيانات</span></a></li>
-            <li><a href="user.html"><i>🧍‍♂️</i><span>المستخدمين</span></a></li>
-            <li><a href="fills.html"><i>📁</i><span>إدارة الملفات</span></a></li>
-            <li><a href="inspection.html"><i>📍</i><span>نقاط التفتيش</span></a></li>
+            <li><a href="/" class="active"><i>🏠</i><span>الرئيسية</span></a></li>
+            <li><a href="/dashboard"><i>📊</i><span>لوحة التحكم</span></a></li>
+            <li><a href="/vehicles"><i>🚗</i><span>المركبات</span></a></li>
+            <li><a href="/add-vehicle"><i>📄</i><span>تسجيل مركبة جديدة</span></a></li>
+            <li><a href="/violations"><i>⚠️</i><span>المخالفات</span></a></li>
+            <li><a href="/analysis"><i>📊</i><span>تحليلات البيانات</span></a></li>
+            <li><a href="/users"><i>🧍‍♂️</i><span>المستخدمين</span></a></li>
+            <li><a href="/files"><i>📁</i><span>إدارة الملفات</span></a></li>
+            <li><a href="/inspection"><i>📍</i><span>نقاط التفتيش</span></a></li>
 
             <!-- الصفحات الجديدة -->
-            <li><a href="statistics.html"><i>📈</i><span>الإحصائيات</span></a></li>
-            <li><a href="map.html"><i>🗺️</i><span>الخرائط</span></a></li>
-            <li><a href="prediction.html"><i>⚡</i><span>التنبؤات</span></a></li>
-           <li><a href="stting.html"><i class="icon">⚡</i><span> لإعداد ت<span></a></li>
-            <li><a href="camera.html"><i>🎥</i><span>كاميرات المراقبة</span></a></li>
-            <li class="logout"><a href="login.html"><i>🔐</i><span>تسجيل الخروج</span></a></li>
+            <li><a href="/statistics"><i>📈</i><span>الإحصائيات</span></a></li>
+            <li><a href="/map"><i>🗺️</i><span>الخرائط</span></a></li>
+            <li><a href="/prediction"><i>⚡</i><span>التنبؤات</span></a></li>
+            <li><a href="/settings"><i class="icon">⚙️</i><span>الإعدادات</span></a></li>
+            <li><a href="/cameras"><i>🎥</i><span>كاميرات المراقبة</span></a></li>
+            <li class="logout"><a href="/logout"><i>🔐</i><span>تسجيل الخروج</span></a></li>
         </ul>
     </aside>
 
@@ -46,88 +66,99 @@
         <nav class="navbar">
             <div class="nav-left">
                 <span class="big-title">نظام المرور الذكي</span>
-                <span class="date">مارس 2029</span>
+                <span class="date" id="homeDate">ديسمبر 2026</span>
             </div>
 
             <div class="nav-right">
-                <i class="notify">🔔</i>
+                <i class="notify" id="sessionStatusIcon" title="حالة الجلسة">🔔</i>
             </div>
         </nav>
-
 
         <!-- ============ LANDING HERO SECTION ============ -->
         <header class="hero">
             <div class="hero-text">
                 <h1>مرحباً بك في نظام المرور الذكي</h1>
                 <p>
-                    نظام ذكي لإدارة حركة المرور، تحليل البيانات، التنبؤ بالمخالفات، 
+                    نظام ذكي لإدارة حركة المرور، تحليل البيانات، التنبؤ بالمخالفات،
                     ومعالجة المعلومات بدقة عالية لضمان طرق آمنة وسلسة.
                 </p>
 
                 <div class="hero-btns">
-                <a href="index.html">   <button class="hero-btn">لوحة التحكم</button></a> 
-                   <a href="show.html"> <button class="hero-btn-outline">عرض الخدمات</button></a>
+                    <a href="/dashboard"><button type="button" class="hero-btn">لوحة التحكم</button></a>
+                    <a href="/services"><button type="button" class="hero-btn-outline">عرض الخدمات</button></a>
                 </div>
             </div>
 
             <div class="hero-img">
-                <img src="https://cdni.iconscout.com/illustration/premium/thumb/smart-city-traffic-system-illustration-download-in-svg-png-gif-file-formats--street-speeds-limit-fine-traffic-jam-management-pack-city-illustrations-8361834.png" alt="">
+                <img src="/static/images.png" alt="نظام المرور الذكي">
             </div>
         </header>
 
-
         <!-- ============ MINI DASHBOARD SECTION ============ -->
         <section class="dashboard-mini">
-<div class="cards-section">
+            <div class="mini-kpis" id="miniKpis">
+                <div class="mini-kpi"><span>مركبات اليوم</span><strong id="homeVehiclesToday">—</strong></div>
+                <div class="mini-kpi"><span>مخالفات اليوم</span><strong id="homeViolationsToday">—</strong></div>
+                <div class="mini-kpi"><span>الحالات الحرجة</span><strong id="homeCriticalCases">—</strong></div>
+                <div class="mini-kpi"><span>المستخدمون</span><strong id="homeUsersCount">—</strong></div>
+            </div>
 
-    <!-- الكارد 1 <--> 
-    <h2>
-      
-    </h2>
-    <div class="info-card">
-        <div class="card-image"></div>
-        <div class="card-text">
-            <h3>من نحن</h3>
-            <p>نظام إدارة وتحليل المخالفات المرورية باستخدام الذكاء الاصطناعي.</p>
-            <div class="stars">★★★★★</div>
-        </div>
-    </div>
-<h2></h2>
-    <!-- الكارد 2 -->
-    <div class="info-card">
-        <div class="card-image"></div>
-        <div class="card-text">
-            <h3>من نحن</h3>
-            <p>نقدم حلولاً ذكية لتسهيل متابعة وإدارة بيانات المرور.</p>
-            <div class="stars">★★★★★</div>
-        </div>
-    </div>
+            <div class="cards-section">
+                <div class="info-card">
+                    <div class="card-image"></div>
+                    <div class="card-text">
+                        <h3>من نحن</h3>
+                        <p>نظام إدارة وتحليل المخالفات المرورية باستخدام الذكاء الاصطناعي.</p>
+                        <div class="stars">★★★★★</div>
+                    </div>
+                </div>
 
-    <!-- الكارد 3 -->
-    <div class="info-card">
-        <div class="card-image"></div>
-        <div class="card-text">
-            <h3>مرحباً بك في برنامج الإدارة الذكي</h3>
-            <p>هنا يمكنك إدارة النظام بسهولة وعرض جميع البيانات بشكل متقدم.</p>
-        </div>
-    </div>
+                <div class="info-card">
+                    <div class="card-image"></div>
+                    <div class="card-text">
+                        <h3>متابعة فورية</h3>
+                        <p>نقدم حلولاً ذكية لتسهيل متابعة وإدارة بيانات المرور والدوريات.</p>
+                        <div class="stars">★★★★★</div>
+                    </div>
+                </div>
 
-    <!-- الكارد 4 -->
-    <div class="info-card">
-        <div class="card-image"></div>
-        <div class="card-text">
-            <h3>مرحباً بك في برنامج الإدارة الذكي</h3>
-            <p>يقدم لك النظام تجربة استخدام مميزة وسهلة.</p>
-        </div>
-    </div>
+                <div class="info-card">
+                    <div class="card-image"></div>
+                    <div class="card-text">
+                        <h3>مرحباً بك في برنامج الإدارة الذكي</h3>
+                        <p>هنا يمكنك إدارة النظام بسهولة وعرض جميع البيانات بشكل متقدم.</p>
+                    </div>
+                </div>
 
-</div>
-
+                <div class="info-card">
+                    <div class="card-image"></div>
+                    <div class="card-text">
+                        <h3>تكامل كامل</h3>
+                        <p>ربط مباشر مع قاعدة البيانات لإدارة المركبات، المخالفات، الكاميرات، والملفات.</p>
+                    </div>
+                </div>
+            </div>
         </section>
 
     </section>
 
-    <script src="posms.js"></script>
-  
+    <script>
+        async function loadHomeSummary() {
+            try {
+                const res = await fetch("/api/dashboard/summary", { credentials: "include" });
+                if (!res.ok) return;
+                const data = await res.json();
+
+                document.getElementById("homeVehiclesToday").textContent = data.vehicles_today ?? 0;
+                document.getElementById("homeViolationsToday").textContent = data.violations_today ?? 0;
+                document.getElementById("homeCriticalCases").textContent = data.critical_cases ?? 0;
+                document.getElementById("homeUsersCount").textContent = data.users_count ?? 0;
+            } catch (err) {
+                console.error("Home summary error:", err);
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", loadHomeSummary);
+    </script>
 </body>
 </html>
