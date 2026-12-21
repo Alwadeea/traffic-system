@@ -7,12 +7,16 @@ from sqlalchemy.orm import Session
 from app import models
 from app.auth import get_current_user
 from app.database import get_db
+from fastapi import APIRouter
+from app.api.routes_crud import router as crud_router
 from app.endp_ai import router as ai_router
 from app.endpoints_auth import router as auth_router
+
 
 router = APIRouter()
 router.include_router(auth_router)
 router.include_router(ai_router)
+router.include_router(crud_router)
 
 
 @router.get("/dashboard/summary")
