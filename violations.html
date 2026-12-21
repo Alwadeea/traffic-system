@@ -8,6 +8,35 @@
     <link rel="stylesheet" href="/static/active.css">
     <script src="/static/active.js"></script>
     <style>
+        .main { padding: 18px; }
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 14px 0;
+        }
+        .toolbar input { flex: 1 1 260px; min-width: 220px; padding: 10px 12px; border-radius: 8px; border: 1px solid #cbd5e1; }
+        .toolbar .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .toolbar .actions a { text-decoration: none; }
+        .toolbar .actions button { width: auto; min-width: fit-content; padding: 10px 16px; border-radius: 8px; }
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 10px;
+            margin-top: 12px;
+        }
+        .filters select, .filters input { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; width: 100%; }
+        .status-banner {
+            margin: 10px 0;
+            padding: 10px 14px;
+            border-radius: 8px;
+            background: #fef2f2;
+            color: #991b1b;
+            display: none;
+            font-size: 14px;
+        }
         .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); align-items: center; justify-content: center; z-index: 1000; }
         .modal-box { background: #fff; padding: 22px; border-radius: 12px; width: 100%; max-width: 460px; }
         .form-row { margin-bottom: 12px; display: flex; flex-direction: column; gap: 4px; }
@@ -21,7 +50,6 @@
 </head>
 <body>
 
-    <!-- SIDEBAR -->
     <aside class="sidebar">
         <div class="logo">
             <img src="/static/images.png" alt="شعار" class="logo-img">
@@ -46,8 +74,6 @@
     </aside>
 
     <section class="main">
-
-        <!-- NAVBAR -->
         <nav class="navbar">
             <div class="context-bar">
                 <span>🚔 نظام المرور الذكي » ⚠️ إدارة المخالفات</span>
@@ -55,10 +81,10 @@
             </div>
         </nav>
 
-        <!-- TOOLBAR -->
+        <div id="statusBanner" class="status-banner"></div>
+
         <div class="toolbar">
             <input type="text" id="search" placeholder="🔍 البحث برقم اللوحة أو نوع المخالفة">
-
             <div class="actions">
                 <button type="button" id="openAddViolationBtn">➕ إضافة مخالفة</button>
                 <button type="button" id="printBtn">🖨 طباعة</button>
@@ -66,7 +92,6 @@
             </div>
         </div>
 
-        <!-- TABLE -->
         <div class="table-card">
             <table id="violationsTable">
                 <thead>
@@ -88,15 +113,12 @@
             </table>
         </div>
 
-        <!-- ADVANCED SEARCH & FILTER -->
         <div class="card filter-card">
             <h3>🔍 بحث وفلترة متقدمة</h3>
-
             <div class="search-row">
                 <input type="text" id="globalSearch" placeholder="ابحث برقم المخالفة أو المركبة أو الموقع">
                 <button type="button" class="primary" id="applyFilterBtn">بحث</button>
             </div>
-
             <div class="filters">
                 <select id="statusFilter">
                     <option value="">جميع الحالات</option>
@@ -113,15 +135,12 @@
                 </select>
                 <input type="text" id="locationFilter" placeholder="تصفية بالموقع">
             </div>
-
             <div class="filter-actions">
                 <button type="button" id="resetFiltersBtn">🗑️ مسح الكل</button>
             </div>
         </div>
-
     </section>
 
-    <!-- Add Violation Modal -->
     <div class="modal-backdrop" id="violationModal">
         <div class="modal-box">
             <h3>➕ إضافة مخالفة جديدة</h3>
@@ -167,8 +186,18 @@
         let violationsCache = [];
 
         const tbody = document.getElementById("violationsBody");
+        const banner = document.getElementById("statusBanner");
         const modal = document.getElementById("violationModal");
         const form = document.getElementById("violationForm");
+
+        function showBanner(msg) {
+            banner.textContent = msg;
+            banner.style.display = "block";
+        }
+
+        function hideBanner() {
+            banner.style.display = "none";
+        }
 
         function renderViolations(items) {
             if (!items.length) {
@@ -177,4 +206,147 @@
             }
 
             tbody.innerHTML = items.map((v, idx) => {
-                const isPaid = v.status === "مدفوعة
+                const isPaid = v.status === "مدفوعة";
+                const statusClass = isPaid ? "closed" : "open";
+                const dateText = v.violation_date ? String(v.violation_date).slice(0, 10) : "-";
+
+                return `
+                    <tr>
+                        <td>${idx + 1}</td>
+                        <td>${v.violation_number || `#${v.id}`}</td>
+                        <td>${v.vehicle_plate || "-"}</td>
+                        <td>${v.violation_type || "-"}</td>
+                        <td>${Number(v.amount || 0).toLocaleString("ar-SA")}</td>
+                        <td>${dateText}</td>
+                        <td>${v.location || "-"}</td>
+                        <td class="${statusClass}">${v.status || "غير مدفوعة"}</td>
+                        <td>
+                            <div class="row-actions">
+                                ${!isPaid ? `<button type="button" class="btn-sm btn-pay" onclick="markPaid(${v.id})">سداد</button>` : ""}
+                                <button type="button" class="btn-sm btn-del" onclick="deleteViolation(${v.id})">حذف</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function applyFilters() {
+            const quickQ = document.getElementById("search").value.trim().toLowerCase();
+            const globalQ = document.getElementById("globalSearch").value.trim().toLowerCase();
+            const statusVal = document.getElementById("statusFilter").value;
+            const typeVal = document.getElementById("typeFilter").value.toLowerCase();
+            const locVal = document.getElementById("locationFilter").value.trim().toLowerCase();
+
+            const filtered = violationsCache.filter((v) => {
+                const haystack = [v.violation_number, v.vehicle_plate, v.violation_type, v.location]
+                    .filter(Boolean)
+                    .join(" ")
+                    .toLowerCase();
+
+                if (quickQ && !haystack.includes(quickQ)) return false;
+                if (globalQ && !haystack.includes(globalQ)) return false;
+                if (statusVal && v.status !== statusVal) return false;
+                if (typeVal && !String(v.violation_type || "").toLowerCase().includes(typeVal)) return false;
+                if (locVal && !String(v.location || "").toLowerCase().includes(locVal)) return false;
+                return true;
+            });
+
+            renderViolations(filtered);
+        }
+
+        async function loadViolations() {
+            hideBanner();
+            try {
+                const res = await fetch(API_VIOLATIONS, { credentials: "include" });
+                if (res.status === 401) {
+                    window.location.href = "/login";
+                    return;
+                }
+                const data = await res.json().catch(() => null);
+                if (!res.ok) {
+                    const detail = data?.detail || `HTTP ${res.status}`;
+                    showBanner(`تعذر جلب المخالفات: ${detail}`);
+                    tbody.innerHTML = `<tr><td colspan="9">فشل تحميل البيانات</td></tr>`;
+                    return;
+                }
+                violationsCache = Array.isArray(data) ? data : (data?.items || []);
+                applyFilters();
+            } catch (err) {
+                showBanner(`خطأ في الاتصال بالخادم: ${err.message}`);
+                tbody.innerHTML = `<tr><td colspan="9">تعذر الاتصال بـ /api/violations</td></tr>`;
+            }
+        }
+
+        async function markPaid(id) {
+            const res = await fetch(`${API_VIOLATIONS}/${id}`, {
+                method: "PATCH",
+                credentials: "include",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ status: "مدفوعة" }),
+            });
+            if (res.status === 401) return (window.location.href = "/login");
+            if (!res.ok) return alert("تعذر تحديث حالة السداد");
+            await loadViolations();
+        }
+
+        async function deleteViolation(id) {
+            if (!confirm("هل تريد حذف هذه المخالفة؟")) return;
+            const res = await fetch(`${API_VIOLATIONS}/${id}`, {
+                method: "DELETE",
+                credentials: "include",
+            });
+            if (res.status === 401) return (window.location.href = "/login");
+            if (!res.ok) return alert("تعذر حذف المخالفة");
+            await loadViolations();
+        }
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const payload = {
+                violation_number: document.getElementById("vNumber").value.trim(),
+                vehicle_plate: document.getElementById("vPlate").value.trim(),
+                violation_type: document.getElementById("vType").value.trim(),
+                amount: Number(document.getElementById("vAmount").value) || 0,
+                location: document.getElementById("vLocation").value.trim() || null,
+                status: document.getElementById("vStatus").value,
+            };
+
+            const res = await fetch(API_VIOLATIONS, {
+                method: "POST",
+                credentials: "include",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload),
+            });
+
+            if (res.status === 401) return (window.location.href = "/login");
+            if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                return alert(err.detail || "تعذر إضافة المخالفة");
+            }
+
+            form.reset();
+            modal.style.display = "none";
+            await loadViolations();
+        });
+
+        document.getElementById("openAddViolationBtn").addEventListener("click", () => (modal.style.display = "flex"));
+        document.getElementById("closeViolationModalBtn").addEventListener("click", () => (modal.style.display = "none"));
+        document.getElementById("printBtn").addEventListener("click", () => window.print());
+        document.getElementById("applyFilterBtn").addEventListener("click", applyFilters);
+        document.getElementById("resetFiltersBtn").addEventListener("click", () => {
+            ["search", "globalSearch", "statusFilter", "typeFilter", "locationFilter"].forEach((id) => {
+                document.getElementById(id).value = "";
+            });
+            applyFilters();
+        });
+
+        ["search", "globalSearch", "statusFilter", "typeFilter", "locationFilter"].forEach((id) => {
+            document.getElementById(id).addEventListener("input", applyFilters);
+            document.getElementById(id).addEventListener("change", applyFilters);
+        });
+
+        document.addEventListener("DOMContentLoaded", loadViolations);
+    </script>
+</body>
+</html>
