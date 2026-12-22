@@ -100,6 +100,10 @@ async def dashboard(request: Request, current_user: dict = Depends(get_current_u
         },
     )
 
+@app.get("/show")
+async def show_page(request: Request):
+    return templates.TemplateResponse("show.html", {"request": request})
+
 @app.get("/cameras", response_class=HTMLResponse)
 async def cameras_page(request: Request, current_user: dict = Depends(get_current_user)):
     """صفحة الكاميرات"""
