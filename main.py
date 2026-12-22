@@ -13,6 +13,8 @@ from app.api.routes import router as api_router
 from app.auth import get_current_user
 from app import endp_ai as ai
 
+from fastapi.responses import HTMLResponse, RedirectResponse
+
 # إنشاء الجداول في قاعدة البيانات
 
 app = FastAPI(
@@ -100,7 +102,12 @@ async def dashboard(request: Request, current_user: dict = Depends(get_current_u
         },
     )
 
-@app.get("/show")
+
+@app.get("/services")
+async def services_redirect():
+    return RedirectResponse(url="/show", status_code=307)
+
+@app.get("/show", response_class=HTMLResponse)
 async def show_page(request: Request):
     return templates.TemplateResponse("show.html", {"request": request})
 
