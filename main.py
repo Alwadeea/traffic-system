@@ -322,7 +322,7 @@ async def get_config():
         "app_name": "نظام المرور الذكي",
         "version": "1.0.0",
         "api_version": "v1",
-        "support_email": "support@traffic.gov.sa",
+        "support_email": "support@traffic.gov.sd",
         "support_phone": "1990"
     }
 
