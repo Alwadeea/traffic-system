@@ -35,10 +35,7 @@
             line-height: 1.6;
         }
 
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-        }
+        .container { max-width: 1200px; margin: 0 auto; }
 
         .top-nav {
             display: flex;
@@ -75,20 +72,9 @@
             margin-bottom: 15px;
         }
 
-        .logo i {
-            font-size: 2.5rem;
-            color: var(--primary-color);
-        }
-
-        .logo h1 {
-            color: var(--primary-color);
-            font-size: 2rem;
-        }
-
-        .subtitle {
-            color: var(--secondary-color);
-            font-size: 1.2rem;
-        }
+        .logo i { font-size: 2.5rem; color: var(--primary-color); }
+        .logo h1 { color: var(--primary-color); font-size: 2rem; }
+        .subtitle { color: var(--secondary-color); font-size: 1.2rem; }
 
         .main-content {
             display: grid;
@@ -98,9 +84,7 @@
         }
 
         @media (max-width: 992px) {
-            .main-content {
-                grid-template-columns: 1fr;
-            }
+            .main-content { grid-template-columns: 1fr; }
         }
 
         .card {
@@ -109,10 +93,6 @@
             box-shadow: var(--box-shadow);
             padding: 25px;
             transition: var(--transition);
-        }
-
-        .card:hover {
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
         }
 
         .card-header {
@@ -124,35 +104,13 @@
             border-bottom: 2px solid var(--light-color);
         }
 
-        .card-header i {
-            font-size: 1.5rem;
-            color: var(--secondary-color);
-        }
+        .card-header i { font-size: 1.5rem; color: var(--secondary-color); }
+        .card-header h2 { color: var(--primary-color); font-size: 1.5rem; }
+        .form-group { margin-bottom: 20px; }
+        .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: var(--dark-color); }
 
-        .card-header h2 {
-            color: var(--primary-color);
-            font-size: 1.5rem;
-        }
-
-        .form-group {
-            margin-bottom: 20px;
-        }
-
-        .form-row-2 {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 14px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 600;
-            color: var(--dark-color);
-        }
-
-        input,
-        select {
+        input, select {
             width: 100%;
             padding: 12px 15px;
             border: 2px solid #ddd;
@@ -161,11 +119,7 @@
             transition: var(--transition);
         }
 
-        input:focus,
-        select:focus {
-            outline: none;
-            border-color: var(--secondary-color);
-        }
+        input:focus, select:focus { outline: none; border-color: var(--secondary-color); }
 
         .btn {
             display: inline-flex;
@@ -181,44 +135,15 @@
             font-weight: 600;
             cursor: pointer;
             transition: var(--transition);
-            text-align: center;
             width: 100%;
         }
 
-        .btn:hover {
-            background-color: #2980b9;
-            transform: translateY(-2px);
-        }
-
-        .btn-success {
-            background-color: var(--success-color);
-        }
-
-        .btn-success:hover {
-            background-color: #219653;
-        }
-
-        .btn-warning {
-            background-color: var(--warning-color);
-        }
-
-        .btn-warning:hover {
-            background-color: #d68910;
-        }
-
-        .btn-secondary {
-            background-color: #64748b;
-        }
-
-        .btn-secondary:hover {
-            background-color: #475569;
-        }
-
-        .btn:disabled {
-            background-color: #bdc3c7;
-            cursor: not-allowed;
-            transform: none;
-        }
+        .btn:hover { background-color: #2980b9; transform: translateY(-2px); }
+        .btn-success { background-color: var(--success-color); }
+        .btn-success:hover { background-color: #219653; }
+        .btn-warning { background-color: var(--warning-color); }
+        .btn-secondary { background-color: #64748b; }
+        .btn:disabled { background-color: #bdc3c7; cursor: not-allowed; transform: none; }
 
         .violation-details {
             background-color: #f8f9fa;
@@ -250,32 +175,10 @@
             color: var(--danger-color);
         }
 
-        .payment-methods {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 15px;
-            margin-bottom: 20px;
-        }
-
-        .payment-method {
-            border: 2px solid #ddd;
-            border-radius: 8px;
-            padding: 15px;
-            text-align: center;
-            cursor: pointer;
-            transition: var(--transition);
-        }
-
-        .payment-method.active {
-            border-color: var(--secondary-color);
-            background-color: rgba(52, 152, 219, 0.08);
-        }
-
-        .payment-method i {
-            font-size: 2rem;
-            margin-bottom: 10px;
-            color: var(--secondary-color);
-        }
+        .payment-methods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 20px; }
+        .payment-method { border: 2px solid #ddd; border-radius: 8px; padding: 15px; text-align: center; cursor: pointer; }
+        .payment-method.active { border-color: var(--secondary-color); background-color: rgba(52, 152, 219, 0.08); }
+        .payment-method i { font-size: 2rem; margin-bottom: 10px; color: var(--secondary-color); }
 
         .bank-card {
             background: linear-gradient(135deg, #3498db, #2c3e50);
@@ -283,184 +186,34 @@
             border-radius: 15px;
             padding: 25px;
             margin: 25px 0;
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
         }
 
-        .bank-card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 30px;
-        }
+        .bank-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .card-number { font-size: 1.8rem; letter-spacing: 3px; margin-bottom: 30px; text-align: center; font-family: monospace; }
+        .card-details { display: flex; justify-content: space-between; }
 
-        .bank-logo {
-            font-weight: bold;
-            font-size: 1.3rem;
-        }
+        .steps { display: flex; justify-content: space-between; margin-bottom: 30px; position: relative; }
+        .steps::before { content: ""; position: absolute; top: 25px; left: 0; right: 0; height: 3px; background-color: #ddd; z-index: 1; }
+        .step { display: flex; flex-direction: column; align-items: center; position: relative; z-index: 2; }
+        .step-circle { width: 50px; height: 50px; border-radius: 50%; background-color: #ddd; display: flex; align-items: center; justify-content: center; font-weight: bold; color: white; margin-bottom: 10px; }
+        .step.active .step-circle { background-color: var(--secondary-color); }
+        .step.completed .step-circle { background-color: var(--success-color); }
 
-        .card-type {
-            font-size: 1.8rem;
-        }
+        .hidden { display: none !important; }
+        .message { padding: 15px; border-radius: 8px; margin-bottom: 20px; text-align: center; font-weight: 600; }
+        .message.success { background-color: rgba(39, 174, 96, 0.12); color: var(--success-color); border: 1px solid rgba(39, 174, 96, 0.35); }
+        .message.error { background-color: rgba(231, 76, 60, 0.12); color: var(--danger-color); border: 1px solid rgba(231, 76, 60, 0.35); }
+        .message.info { background-color: rgba(52, 152, 219, 0.12); color: var(--secondary-color); border: 1px solid rgba(52, 152, 219, 0.35); }
 
-        .card-number {
-            font-size: 1.8rem;
-            letter-spacing: 3px;
-            margin-bottom: 30px;
-            text-align: center;
-            font-family: monospace;
-        }
-
-        .card-details {
-            display: flex;
-            justify-content: space-between;
-        }
-
-        .steps {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 30px;
-            position: relative;
-        }
-
-        .steps::before {
-            content: "";
-            position: absolute;
-            top: 25px;
-            left: 0;
-            right: 0;
-            height: 3px;
-            background-color: #ddd;
-            z-index: 1;
-        }
-
-        .step {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            position: relative;
-            z-index: 2;
-        }
-
-        .step-circle {
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            background-color: #ddd;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            color: white;
-            margin-bottom: 10px;
-        }
-
-        .step.active .step-circle {
-            background-color: var(--secondary-color);
-        }
-
-        .step.completed .step-circle {
-            background-color: var(--success-color);
-        }
-
-        .hidden {
-            display: none !important;
-        }
-
-        .message {
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            text-align: center;
-            font-weight: 600;
-        }
-
-        .message.success {
-            background-color: rgba(39, 174, 96, 0.12);
-            color: var(--success-color);
-            border: 1px solid rgba(39, 174, 96, 0.35);
-        }
-
-        .message.error {
-            background-color: rgba(231, 76, 60, 0.12);
-            color: var(--danger-color);
-            border: 1px solid rgba(231, 76, 60, 0.35);
-        }
-
-        .message.info {
-            background-color: rgba(52, 152, 219, 0.12);
-            color: var(--secondary-color);
-            border: 1px solid rgba(52, 152, 219, 0.35);
-        }
-
-        .receipt {
-            background-color: white;
-            border-radius: var(--border-radius);
-            padding: 25px;
-            max-width: 560px;
-            margin: 0 auto 30px;
-            box-shadow: var(--box-shadow);
-        }
-
-        .receipt-header {
-            text-align: center;
-            margin-bottom: 20px;
-            border-bottom: 2px dashed #ddd;
-            padding-bottom: 15px;
-        }
-
-        .receipt-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 10px 0;
-            border-bottom: 1px solid #eee;
-        }
-
-        .receipt-row.total {
-            border-top: 2px solid var(--primary-color);
-            border-bottom: none;
-            font-weight: bold;
-            font-size: 1.25rem;
-            color: var(--success-color);
-        }
-
-        .actions {
-            display: flex;
-            gap: 15px;
-            margin-top: 20px;
-            flex-wrap: wrap;
-        }
-
-        .loading {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 40px;
-        }
-
-        .loading-spinner {
-            border: 5px solid #f3f3f3;
-            border-top: 5px solid var(--secondary-color);
-            border-radius: 50%;
-            width: 50px;
-            height: 50px;
-            animation: spin 1s linear infinite;
-            margin-bottom: 16px;
-        }
-
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-
-        footer {
-            text-align: center;
-            padding: 20px;
-            background-color: white;
-            border-radius: var(--border-radius);
-            box-shadow: var(--box-shadow);
-            color: #777;
-            font-size: 0.9rem;
-        }
+        .receipt { background-color: white; border-radius: var(--border-radius); padding: 25px; max-width: 560px; margin: 0 auto 30px; box-shadow: var(--box-shadow); }
+        .receipt-header { text-align: center; margin-bottom: 20px; border-bottom: 2px dashed #ddd; padding-bottom: 15px; }
+        .receipt-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; }
+        .receipt-row.total { border-top: 2px solid var(--primary-color); border-bottom: none; font-weight: bold; font-size: 1.25rem; color: var(--success-color); }
+        .actions { display: flex; gap: 15px; margin-top: 20px; flex-wrap: wrap; }
+        .loading { display: flex; flex-direction: column; align-items: center; padding: 40px; }
+        .loading-spinner { border: 5px solid #f3f3f3; border-top: 5px solid var(--secondary-color); border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; margin-bottom: 16px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        footer { text-align: center; padding: 20px; background-color: white; border-radius: var(--border-radius); box-shadow: var(--box-shadow); color: #777; font-size: 0.9rem; }
     </style>
 </head>
 
@@ -481,22 +234,10 @@
         </header>
 
         <div class="steps card">
-            <div class="step active" id="step1">
-                <div class="step-circle">1</div>
-                <span class="step-label">البحث عن المخالفات</span>
-            </div>
-            <div class="step" id="step2">
-                <div class="step-circle">2</div>
-                <span class="step-label">تفاصيل الدفع</span>
-            </div>
-            <div class="step" id="step3">
-                <div class="step-circle">3</div>
-                <span class="step-label">التأكيد والتنفيذ</span>
-            </div>
-            <div class="step" id="step4">
-                <div class="step-circle">4</div>
-                <span class="step-label">إيصال الدفع</span>
-            </div>
+            <div class="step active" id="step1"><div class="step-circle">1</div><span>البحث عن المخالفات</span></div>
+            <div class="step" id="step2"><div class="step-circle">2</div><span>تفاصيل الدفع</span></div>
+            <div class="step" id="step3"><div class="step-circle">3</div><span>التأكيد والتنفيذ</span></div>
+            <div class="step" id="step4"><div class="step-circle">4</div><span>إيصال الدفع</span></div>
         </div>
 
         <div id="systemMessage" class="message hidden"></div>
@@ -508,24 +249,269 @@
                     <h2>البحث عن المخالفات</h2>
                 </div>
 
-                <form id="violationSearchForm">
-                    <div class="form-group">
-                        <label for="violationNumber"><i class="fas fa-file-invoice"></i> رقم المخالفة</label>
-                        <input type="text" id="violationNumber" placeholder="مثال: VIO-2026-001">
-                    </div>
+                <div class="form-group">
+                    <label for="violationNumber"><i class="fas fa-file-invoice"></i> رقم المخالفة</label>
+                    <input type="text" id="violationNumber" placeholder="مثال: VIO-2026-001">
+                </div>
 
-                    <div class="form-group">
-                        <label for="vehiclePlate"><i class="fas fa-car"></i> رقم لوحة المركبة</label>
-                        <input type="text" id="vehiclePlate" placeholder="مثال: أ ب ج 1234">
-                    </div>
+                <div class="form-group">
+                    <label for="vehiclePlate"><i class="fas fa-car"></i> رقم لوحة المركبة</label>
+                    <input type="text" id="vehiclePlate" placeholder="مثال: أ ب ج 1234">
+                </div>
 
-                    <button class="btn" id="searchViolationsBtn" type="submit">
-                        <i class="fas fa-search"></i> بحث عن المخالفات
-                    </button>
-                </form>
+                <button class="btn" id="searchViolationsBtn" type="button">
+                    <i class="fas fa-search"></i> بحث عن المخالفات
+                </button>
 
                 <div class="violation-details hidden" id="violationDetails">
                     <h3 style="margin-bottom: 15px; color: var(--primary-color);">تفاصيل المخالفات المطابقة</h3>
                     <div id="violationDetailsContent"></div>
                     <button class="btn btn-success" id="proceedToPaymentBtn" type="button" style="margin-top: 20px;">
-                        <i class="fas fa-credit-
+                        <i class="fas fa-credit-card"></i> المتابعة للدفع
+                    </button>
+                </div>
+            </div>
+
+            <div class="card hidden" id="paymentSection">
+                <div class="card-header">
+                    <i class="fas fa-credit-card"></i>
+                    <h2>تفاصيل الدفع</h2>
+                </div>
+
+                <div class="payment-methods">
+                    <div class="payment-method active" data-method="credit"><i class="fas fa-credit-card"></i><div>بطاقة ائتمان</div></div>
+                    <div class="payment-method" data-method="debit"><i class="fas fa-university"></i><div>بطاقة مدى</div></div>
+                    <div class="payment-method" data-method="bank"><i class="fas fa-mobile-alt"></i><div>الخدمات المصرفية</div></div>
+                </div>
+
+                <div class="bank-card">
+                    <div class="bank-card-header">
+                        <div class="bank-logo">بوابة الدفع المرورية</div>
+                        <div class="card-type"><i class="fab fa-cc-visa"></i></div>
+                    </div>
+                    <div class="card-number"><span id="cardNumberDisplay">**** **** **** 1234</span></div>
+                    <div class="card-details">
+                        <div><span>حامل البطاقة</span><div id="cardHolderDisplay">حامل البطاقة</div></div>
+                        <div><span>صلاحية حتى</span><div id="cardExpiryDisplay">05/27</div></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="cardHolder">اسم حامل البطاقة</label>
+                    <input type="text" id="cardHolder" placeholder="كما هو مكتوب على البطاقة">
+                </div>
+                <div class="form-group">
+                    <label for="cardNumber">رقم البطاقة</label>
+                    <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19">
+                </div>
+                <div class="form-group form-row-2">
+                    <div>
+                        <label for="cardExpiry">تاريخ الانتهاء</label>
+                        <input type="text" id="cardExpiry" placeholder="MM/YY" maxlength="5">
+                    </div>
+                    <div>
+                        <label for="cardCvv">رمز الأمان (CVV)</label>
+                        <input type="password" id="cardCvv" placeholder="123" maxlength="4">
+                    </div>
+                </div>
+                <div class="actions">
+                    <button type="button" class="btn btn-secondary" id="backToSearchBtn">رجوع</button>
+                    <button type="button" class="btn btn-success" id="confirmPaymentBtn">تأكيد وتنفيذ الدفع</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card hidden" id="processingSection">
+            <div class="loading">
+                <div class="loading-spinner"></div>
+                <h3>جاري تنفيذ عملية الدفع...</h3>
+            </div>
+        </div>
+
+        <div class="receipt hidden" id="receiptSection">
+            <div class="receipt-header">
+                <h2>إيصال سداد مخالفة مرورية</h2>
+                <p id="receiptDate"></p>
+            </div>
+            <div id="receiptContent"></div>
+            <div class="actions">
+                <button type="button" class="btn" onclick="window.print()">طباعة الإيصال</button>
+                <button type="button" class="btn btn-warning" id="newPaymentBtn">عملية بحث جديدة</button>
+            </div>
+        </div>
+
+        <footer>نظام المرور الذكي — بوابة الدفع الإلكتروني</footer>
+    </div>
+
+    <script>
+        let selectedMethod = "credit";
+        let matchedViolations = [];
+
+        const systemMessage = document.getElementById("systemMessage");
+        const searchBtn = document.getElementById("searchViolationsBtn");
+        const detailsBox = document.getElementById("violationDetails");
+        const detailsContent = document.getElementById("violationDetailsContent");
+        const paymentSection = document.getElementById("paymentSection");
+        const processingSection = document.getElementById("processingSection");
+        const receiptSection = document.getElementById("receiptSection");
+        const searchPaymentGrid = document.getElementById("searchPaymentGrid");
+
+        function escapeHtml(value) {
+            return String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+
+        function showMessage(type, text) {
+            systemMessage.className = `message ${type}`;
+            systemMessage.textContent = text;
+        }
+
+        function setStep(activeStep) {
+            [1, 2, 3, 4].forEach((n) => {
+                const el = document.getElementById(`step${n}`);
+                el.classList.remove("active", "completed");
+                if (n < activeStep) el.classList.add("completed");
+                else if (n === activeStep) el.classList.add("active");
+            });
+        }
+
+        function normalizeList(payload) {
+            if (Array.isArray(payload)) return payload;
+            if (Array.isArray(payload?.items)) return payload.items;
+            if (Array.isArray(payload?.violations)) return payload.violations;
+            if (payload?.violation) return [payload.violation];
+            if (payload && typeof payload === "object" && (payload.id || payload.code || payload.violation_number)) return [payload];
+            return [];
+        }
+
+        async function runSearch() {
+            const code = document.getElementById("violationNumber").value.trim();
+            const plate = document.getElementById("vehiclePlate").value.trim();
+
+            if (!code && !plate) {
+                showMessage("error", "أدخل رقم المخالفة أو رقم لوحة المركبة أولاً.");
+                return;
+            }
+
+            searchBtn.disabled = true;
+            showMessage("info", "جاري البحث عن المخالفات...");
+
+            try {
+                const params = new URLSearchParams();
+                if (code) params.set("code", code);
+                if (plate) params.set("plate", plate);
+
+                const endpoints = [
+                    `/api/violations/search?${params.toString()}`,
+                    `/api/violations?${params.toString()}`,
+                    `/api/violations/list?${params.toString()}`
+                ];
+
+                let found = null;
+                let lastErr = "تعذر العثور على مسار البحث";
+
+                for (const url of endpoints) {
+                    const res = await fetch(url, { credentials: "include" });
+                    if (res.status === 401) { window.location.href = "/login"; return; }
+                    const data = await res.json().catch(() => null);
+                    if (res.ok) {
+                        found = normalizeList(data);
+                        break;
+                    }
+                    lastErr = `HTTP ${res.status}: ${data?.detail || res.statusText}`;
+                    if (res.status !== 404 && res.status !== 405) break;
+                }
+
+                if (found === null) throw new Error(lastErr);
+
+                const qCode = code.toLowerCase();
+                const qPlate = plate.toLowerCase().replace(/\s+/g, "");
+                const list = found.filter((v) => {
+                    const vCode = String(v.code || v.violation_number || v.id || "").toLowerCase();
+                    const vPlate = String(v.plate_number || v.plate || "").toLowerCase().replace(/\s+/g, "");
+                    return (!qCode || vCode.includes(qCode)) && (!qPlate || vPlate.includes(qPlate));
+                });
+
+                matchedViolations = list;
+                if (!list.length) {
+                    detailsBox.classList.add("hidden");
+                    showMessage("info", "لم يتم العثور على مخالفات مطابقة.");
+                    return;
+                }
+
+                let total = 0;
+                detailsContent.innerHTML = list.map((v) => {
+                    const amount = Number(v.amount ?? v.fine_amount ?? 0) || 0;
+                    total += amount;
+                    return `
+                        <div class="violation-item">
+                            <div class="detail-row"><span>رقم المخالفة</span><strong>${escapeHtml(v.code || v.violation_number || v.id || "-")}</strong></div>
+                            <div class="detail-row"><span>رقم اللوحة</span><span>${escapeHtml(v.plate_number || v.plate || "-")}</span></div>
+                            <div class="detail-row"><span>الحالة</span><span>${escapeHtml(v.status || "غير مسددة")}</span></div>
+                            <div class="detail-row"><span>المبلغ</span><span>${amount.toFixed(2)}</span></div>
+                        </div>
+                    `;
+                }).join("") + `<div class="detail-row"><span>الإجمالي</span><span>${total.toFixed(2)}</span></div>`;
+
+                detailsBox.classList.remove("hidden");
+                systemMessage.className = "message hidden";
+            } catch (err) {
+                detailsBox.classList.add("hidden");
+                showMessage("error", `تعذر البحث: ${err.message}`);
+            } finally {
+                searchBtn.disabled = false;
+            }
+        }
+
+        searchBtn.addEventListener("click", runSearch);
+        document.getElementById("proceedToPaymentBtn").addEventListener("click", () => {
+            paymentSection.classList.remove("hidden");
+            setStep(2);
+        });
+        document.getElementById("backToSearchBtn").addEventListener("click", () => {
+            paymentSection.classList.add("hidden");
+            setStep(1);
+        });
+        document.getElementById("confirmPaymentBtn").addEventListener("click", async () => {
+            if (!matchedViolations.length) return;
+            setStep(3);
+            searchPaymentGrid.classList.add("hidden");
+            processingSection.classList.remove("hidden");
+
+            const total = matchedViolations.reduce((s, v) => s + (Number(v.amount ?? v.fine_amount ?? 0) || 0), 0);
+            const primary = matchedViolations[0];
+
+            try {
+                if (primary.id) {
+                    await fetch(`/api/violations/${encodeURIComponent(primary.id)}/pay`, {
+                        method: "POST",
+                        credentials: "include",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ method: selectedMethod, amount: total })
+                    });
+                }
+                processingSection.classList.add("hidden");
+                receiptSection.classList.remove("hidden");
+                setStep(4);
+                document.getElementById("receiptDate").textContent = new Date().toLocaleString("ar-SA");
+                document.getElementById("receiptContent").innerHTML = `
+                    <div class="receipt-row"><span>رقم المخالفة</span><strong>${escapeHtml(primary.code || primary.violation_number || primary.id)}</strong></div>
+                    <div class="receipt-row total"><span>المبلغ المدفوع</span><span>${total.toFixed(2)}</span></div>
+                `;
+            } catch (err) {
+                processingSection.classList.add("hidden");
+                searchPaymentGrid.classList.remove("hidden");
+                setStep(2);
+                showMessage("error", err.message);
+            }
+        });
+        document.getElementById("newPaymentBtn").addEventListener("click", () => {
+            receiptSection.classList.add("hidden");
+            paymentSection.classList.add("hidden");
+            detailsBox.classList.add("hidden");
+            searchPaymentGrid.classList.remove("hidden");
+            setStep(1);
+        });
+    </script>
+</body>
+
+</html>
