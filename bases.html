@@ -251,12 +251,12 @@
 
                 <div class="form-group">
                     <label for="violationNumber"><i class="fas fa-file-invoice"></i> رقم المخالفة</label>
-                    <input type="text" id="violationNumber" placeholder="مثال: VIO-2026-001">
+                    <input type="text" id="violationNumber" placeholder="مثال: VIO-2026-009">
                 </div>
 
                 <div class="form-group">
                     <label for="vehiclePlate"><i class="fas fa-car"></i> رقم لوحة المركبة</label>
-                    <input type="text" id="vehiclePlate" placeholder="مثال: أ ب ج 1234">
+                    <input type="text" id="vehiclePlate" placeholder="مثال: 4382-GXR">
                 </div>
 
                 <button class="btn" id="searchViolationsBtn" type="button">
@@ -357,7 +357,12 @@
         const searchPaymentGrid = document.getElementById("searchPaymentGrid");
 
         function escapeHtml(value) {
-            return String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            return String(value ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
         }
 
         function showMessage(type, text) {
@@ -381,6 +386,38 @@
             if (payload?.violation) return [payload.violation];
             if (payload && typeof payload === "object" && (payload.id || payload.code || payload.violation_number)) return [payload];
             return [];
+        }
+
+        function normalizePlate(val) {
+            return String(val ?? "")
+                .toLowerCase()
+                .replace(/[-_\s]+/g, " ")
+                .trim();
+        }
+
+        function getPlateValue(v, fallbackPlate = "") {
+            return (
+                v?.vehicle_plate ??
+                v?.plate_number ??
+                v?.plate ??
+                v?.plate_no ??
+                v?.vehicle?.plate_number ??
+                v?.vehicle?.plate ??
+                fallbackPlate ??
+                "-"
+            );
+        }
+
+        function plateMatches(recordPlate, queryPlate) {
+            const rec = normalizePlate(recordPlate);
+            const q = normalizePlate(queryPlate);
+            if (!q) return true;
+            const recCompact = rec.replace(/\s+/g, "");
+            const qCompact = q.replace(/\s+/g, "");
+            if (rec.includes(q) || recCompact.includes(qCompact)) return true;
+            const reversed = q.split(" ").filter(Boolean).reverse().join(" ");
+            const revCompact = reversed.replace(/\s+/g, "");
+            return rec.includes(reversed) || recCompact.includes(revCompact);
         }
 
         async function runSearch() {
@@ -423,12 +460,13 @@
 
                 if (found === null) throw new Error(lastErr);
 
-                const qCode = code.toLowerCase();
-                const qPlate = plate.toLowerCase().replace(/\s+/g, "");
+                const qCode = code.toLowerCase().trim();
                 const list = found.filter((v) => {
-                    const vCode = String(v.code || v.violation_number || v.id || "").toLowerCase();
-                    const vPlate = String(v.plate_number || v.plate || "").toLowerCase().replace(/\s+/g, "");
-                    return (!qCode || vCode.includes(qCode)) && (!qPlate || vPlate.includes(qPlate));
+                    const vCode = String(v.violation_number ?? v.code ?? v.id ?? "").toLowerCase().trim();
+                    const vPlate = getPlateValue(v, "");
+                    const okCode = !qCode || vCode.includes(qCode);
+                    const okPlate = plateMatches(vPlate, plate);
+                    return okCode && okPlate;
                 });
 
                 matchedViolations = list;
@@ -442,11 +480,17 @@
                 detailsContent.innerHTML = list.map((v) => {
                     const amount = Number(v.amount ?? v.fine_amount ?? 0) || 0;
                     total += amount;
+                    const vCode = v.violation_number ?? v.code ?? v.id ?? "-";
+                    const vPlate = getPlateValue(v, plate);
+                    const vType = v.violation_type ?? v.type ?? "مخالفة مرورية";
+                    const vLocation = v.location ?? "-";
                     return `
                         <div class="violation-item">
-                            <div class="detail-row"><span>رقم المخالفة</span><strong>${escapeHtml(v.code || v.violation_number || v.id || "-")}</strong></div>
-                            <div class="detail-row"><span>رقم اللوحة</span><span>${escapeHtml(v.plate_number || v.plate || "-")}</span></div>
-                            <div class="detail-row"><span>الحالة</span><span>${escapeHtml(v.status || "غير مسددة")}</span></div>
+                            <div class="detail-row"><span>رقم المخالفة</span><strong>${escapeHtml(vCode)}</strong></div>
+                            <div class="detail-row"><span>رقم اللوحة</span><span>${escapeHtml(vPlate)}</span></div>
+                            <div class="detail-row"><span>النوع</span><span>${escapeHtml(vType)}</span></div>
+                            <div class="detail-row"><span>الموقع</span><span>${escapeHtml(vLocation)}</span></div>
+                            <div class="detail-row"><span>الحالة</span><span>${escapeHtml(v.status || "غير مدفوعة")}</span></div>
                             <div class="detail-row"><span>المبلغ</span><span>${amount.toFixed(2)}</span></div>
                         </div>
                     `;
@@ -471,6 +515,32 @@
             paymentSection.classList.add("hidden");
             setStep(1);
         });
+
+        document.querySelectorAll(".payment-method").forEach((el) => {
+            el.addEventListener("click", () => {
+                document.querySelectorAll(".payment-method").forEach((m) => m.classList.remove("active"));
+                el.classList.add("active");
+                selectedMethod = el.dataset.method || "credit";
+            });
+        });
+
+        document.getElementById("cardHolder").addEventListener("input", (e) => {
+            document.getElementById("cardHolderDisplay").textContent = e.target.value.trim() || "حامل البطاقة";
+        });
+
+        document.getElementById("cardNumber").addEventListener("input", (e) => {
+            const digits = e.target.value.replace(/\D/g, "").slice(0, 16);
+            e.target.value = digits.replace(/(.{4})/g, "$1 ").trim();
+            const last4 = digits.slice(-4) || "1234";
+            document.getElementById("cardNumberDisplay").textContent = `**** **** **** ${last4}`;
+        });
+
+        document.getElementById("cardExpiry").addEventListener("input", (e) => {
+            const digits = e.target.value.replace(/\D/g, "").slice(0, 4);
+            e.target.value = digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
+            document.getElementById("cardExpiryDisplay").textContent = e.target.value || "05/27";
+        });
+
         document.getElementById("confirmPaymentBtn").addEventListener("click", async () => {
             if (!matchedViolations.length) return;
             setStep(3);
@@ -482,33 +552,48 @@
 
             try {
                 if (primary.id) {
-                    await fetch(`/api/violations/${encodeURIComponent(primary.id)}/pay`, {
+                    const res = await fetch(`/api/violations/${encodeURIComponent(primary.id)}/pay`, {
                         method: "POST",
                         credentials: "include",
                         headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ method: selectedMethod, amount: total })
+                        body: JSON.stringify({
+                            method: selectedMethod,
+                            amount: total,
+                            card_holder: document.getElementById("cardHolder").value.trim()
+                        })
                     });
+                    if (res.status === 401) { window.location.href = "/login"; return; }
+                    if (!res.ok) {
+                        const errData = await res.json().catch(() => null);
+                        throw new Error(errData?.detail || `HTTP ${res.status}`);
+                    }
                 }
                 processingSection.classList.add("hidden");
                 receiptSection.classList.remove("hidden");
                 setStep(4);
                 document.getElementById("receiptDate").textContent = new Date().toLocaleString("ar-SA");
                 document.getElementById("receiptContent").innerHTML = `
-                    <div class="receipt-row"><span>رقم المخالفة</span><strong>${escapeHtml(primary.code || primary.violation_number || primary.id)}</strong></div>
+                    <div class="receipt-row"><span>رقم المخالفة</span><strong>${escapeHtml(primary.violation_number ?? primary.code ?? primary.id)}</strong></div>
+                    <div class="receipt-row"><span>رقم اللوحة</span><span>${escapeHtml(getPlateValue(primary, ""))}</span></div>
+                    <div class="receipt-row"><span>وسيلة الدفع</span><span>${escapeHtml(selectedMethod)}</span></div>
                     <div class="receipt-row total"><span>المبلغ المدفوع</span><span>${total.toFixed(2)}</span></div>
                 `;
+                showMessage("success", "تم تنفيذ عملية الدفع وتحديث حالة المخالفة بنجاح.");
             } catch (err) {
                 processingSection.classList.add("hidden");
                 searchPaymentGrid.classList.remove("hidden");
                 setStep(2);
-                showMessage("error", err.message);
+                showMessage("error", `تعذر إتمام الدفع: ${err.message}`);
             }
         });
+
         document.getElementById("newPaymentBtn").addEventListener("click", () => {
             receiptSection.classList.add("hidden");
             paymentSection.classList.add("hidden");
             detailsBox.classList.add("hidden");
             searchPaymentGrid.classList.remove("hidden");
+            matchedViolations = [];
+            systemMessage.className = "message hidden";
             setStep(1);
         });
     </script>
