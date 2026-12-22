@@ -108,8 +108,15 @@ async def services_redirect():
     return RedirectResponse(url="/show", status_code=307)
 
 @app.get("/show", response_class=HTMLResponse)
-async def show_page(request: Request):
-    return templates.TemplateResponse("show.html", {"request": request})
+async def show_page(request: Request, current_user: dict = Depends(get_current_user)):
+    return templates.TemplateResponse(
+        request=request,
+        name="show.html",
+        context={
+            "user": current_user,
+            "current_year": datetime.now().year,
+        },
+    )
 
 @app.get("/cameras", response_class=HTMLResponse)
 async def cameras_page(request: Request, current_user: dict = Depends(get_current_user)):
